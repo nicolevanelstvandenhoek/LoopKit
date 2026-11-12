@@ -13,6 +13,7 @@ public struct GuidePage<Content, ActionAreaContent>: View where Content: View, A
     let actionAreaContent: ActionAreaContent
 
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
+    @Environment(\.colorScheme) private var colorScheme
 
     public init(@ViewBuilder content: @escaping () -> Content,
          @ViewBuilder actionAreaContent: @escaping () -> ActionAreaContent)
@@ -37,8 +38,11 @@ public struct GuidePage<Content, ActionAreaContent>: View where Content: View, A
                 self.actionAreaContent
             }
             .padding(self.horizontalSizeClass == .regular ? .bottom : [])
-            .background(Color(UIColor.secondarySystemGroupedBackground).shadow(radius: 5))
+            .padding(.bottom, ElaraStyle.isActive ? 12 : 0)
+            // Elara: the button floats on the gradient instead of a white bar
+            .background(ElaraStyle.isActive ? AnyView(Color.clear) : AnyView(Color(UIColor.secondarySystemGroupedBackground).shadow(radius: 5)))
         }
+        .background(ElaraStyle.isActive ? AnyView(ElaraStyle.background(colorScheme).ignoresSafeArea()) : AnyView(EmptyView()))
         .edgesIgnoringSafeArea(.bottom)
     }
 }

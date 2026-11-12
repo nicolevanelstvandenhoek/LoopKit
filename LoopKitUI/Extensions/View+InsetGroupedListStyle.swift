@@ -24,10 +24,45 @@ fileprivate struct CustomInsetGroupedListStyle: ViewModifier, HorizontalSizeClas
             content
                 .listStyle(GroupedListStyle())
                 .environment(\.horizontalSizeClass, horizontalOverride)
+                .elaraListBackground()
         } else {
             content
                 .listStyle(InsetGroupedListStyle())
                 .environment(\.horizontalSizeClass, horizontalOverride)
+                .elaraListBackground()
         }
+    }
+}
+
+/// Trio's Elara skin for device screens (pumps, CGMs). Trio sets "TrioElaraSkinActive" while the
+/// skin is on; lists then sit on the soft Elara gradient instead of the grey grouped background.
+public enum ElaraStyle {
+    public static var isActive: Bool { UserDefaults.standard.bool(forKey: "TrioElaraSkinActive") }
+
+    public static func background(_ scheme: ColorScheme) -> LinearGradient {
+        scheme == .dark
+            ? LinearGradient(colors: [Color(red: 0.08, green: 0.15, blue: 0.35), Color(red: 0.05, green: 0.09, blue: 0.19), Color(red: 0.04, green: 0.06, blue: 0.11)], startPoint: .top, endPoint: .bottom)
+            : LinearGradient(colors: [Color(red: 0.86, green: 0.92, blue: 0.81), Color(red: 0.96, green: 0.97, blue: 0.94)], startPoint: .top, endPoint: .bottom)
+    }
+}
+
+fileprivate struct ElaraListBackground: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if ElaraStyle.isActive {
+            content
+                .scrollContentBackground(.hidden)
+                .background(ElaraStyle.background(colorScheme).ignoresSafeArea())
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// Puts lists on the Elara gradient while Trio's Elara skin is on; no change otherwise.
+    public func elaraListBackground() -> some View {
+        modifier(ElaraListBackground())
     }
 }

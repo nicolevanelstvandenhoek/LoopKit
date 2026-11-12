@@ -20,7 +20,7 @@ public struct ActionButtonStyle: ButtonStyle {
     private let fontColor: Color
     private let backgroundColor: Color
     private let edgeColor: Color
-    private let cornerRadius: CGFloat = 10
+    private var cornerRadius: CGFloat { ElaraStyle.isActive ? 16 : 10 }
     private let squidge: CGFloat = 1
 
     @Environment(\.isEnabled) private var isEnabled: Bool
@@ -59,6 +59,8 @@ public struct ActionButtonStyle: ButtonStyle {
             .padding(configuration.isPressed ? squidge : 0)
             .overlay(RoundedRectangle(cornerRadius: cornerRadius)
                 .stroke(edgeColor))
+            // Elara: a soft glow under filled buttons
+            .shadow(color: ElaraStyle.isActive && backgroundColor != .clear && isEnabled ? backgroundColor.opacity(0.35) : .clear, radius: 8, y: 4)
             .contentShape(Rectangle())
     }
 }
