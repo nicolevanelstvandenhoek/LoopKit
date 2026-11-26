@@ -25,10 +25,13 @@ public struct InsulinTypeSetting: View {
     
     public var body: some View {
         List {
-            Section {
-                InsulinTypeChooser(insulinType: insulinTypeBinding, supportedInsulinTypes: supportedInsulinTypes, allowUnsetInsulinType: allowUnsetInsulinType)
+            Group {
+                Section {
+                    InsulinTypeChooser(insulinType: insulinTypeBinding, supportedInsulinTypes: supportedInsulinTypes, allowUnsetInsulinType: allowUnsetInsulinType)
+                }
+                .buttonStyle(PlainButtonStyle()) // Disable row highlighting on selection
             }
-            .buttonStyle(PlainButtonStyle()) // Disable row highlighting on selection
+            .elaraRows()
         }
         .insetGroupedListStyle()
 

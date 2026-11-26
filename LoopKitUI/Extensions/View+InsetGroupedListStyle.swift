@@ -44,6 +44,14 @@ public enum ElaraStyle {
             ? LinearGradient(colors: [Color(red: 0.08, green: 0.15, blue: 0.35), Color(red: 0.05, green: 0.09, blue: 0.19), Color(red: 0.04, green: 0.06, blue: 0.11)], startPoint: .top, endPoint: .bottom)
             : LinearGradient(colors: [Color(red: 0.86, green: 0.92, blue: 0.81), Color(red: 0.96, green: 0.97, blue: 0.94)], startPoint: .top, endPoint: .bottom)
     }
+
+    /// Translucent card fill for list rows, the same as Trio's own Elara cards
+    /// (white 5 % by night, white 72 % by day), instead of the grey grouped cells.
+    public static let rowFill = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor.white.withAlphaComponent(0.05)
+            : UIColor.white.withAlphaComponent(0.72)
+    })
 }
 
 fileprivate struct ElaraListBackground: ViewModifier {
@@ -61,6 +69,12 @@ fileprivate struct ElaraListBackground: ViewModifier {
 }
 
 extension View {
+    /// Gives list rows the Elara card fill while Trio's Elara skin is on; the system cell otherwise.
+    /// Apply it to the rows or sections inside a List. A row's own `listRowBackground` still wins.
+    public func elaraRows() -> some View {
+        listRowBackground(ElaraStyle.isActive ? ElaraStyle.rowFill : nil)
+    }
+
     /// Puts lists on the Elara gradient while Trio's Elara skin is on; no change otherwise.
     public func elaraListBackground() -> some View {
         modifier(ElaraListBackground())

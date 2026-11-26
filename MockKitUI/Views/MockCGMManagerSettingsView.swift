@@ -40,13 +40,16 @@ struct MockCGMManagerSettingsView: View {
     
     var body: some View {
         List {
-            statusSection
+            Group {
+                statusSection
             
-            sensorSection
+                sensorSection
             
-            lastReadingSection
+                lastReadingSection
             
-            supportSection
+                supportSection
+            }
+            .elaraRows()
         }
         .insetGroupedListStyle()
         .navigationBarItems(trailing: doneButton)

@@ -101,12 +101,16 @@ public struct CreatePresetView: View {
         NavigationStack(path: $path) {
             VStack(spacing: 0) {
                 Form {
-                    InsulinScaleAdjustView(
-                        insulinMultiplier: $preset.insulinMultiplier,
-                        guardrail: Guardrail.presetInsulinNeeds,
-                        impactForInsulinMultiplier: impactForInsulinMultiplier
-                    )
+                    Group {
+                        InsulinScaleAdjustView(
+                            insulinMultiplier: $preset.insulinMultiplier,
+                            guardrail: Guardrail.presetInsulinNeeds,
+                            impactForInsulinMultiplier: impactForInsulinMultiplier
+                        )
+                    }
+                    .elaraRows()
                 }
+                .elaraListBackground()
 
                 actionArea
             }

@@ -206,48 +206,51 @@ struct MockSoftwareUpdateView: View {
 
     var body: some View {
         List {
-            Section {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        if versionUpdate >= .recommended {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundColor(iconColor)
-                        }
-                        Text(versionUpdate.localizedDescription)
-                            .bold()
-                    }
-                    .padding(.vertical, 5)
-
-                    Text(bodyText)
-                        .font(.footnote)
-                        .foregroundColor(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.bottom, 5)
-
-                    Divider()
-
-                    Button(action: { openAppStore?() }) {
+            Group {
+                Section {
+                    VStack(alignment: .leading, spacing: 4) {
                         HStack {
-                            Text("App Store to Download and Install")
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .foregroundColor(.gray)
-                                .font(.footnote)
+                            if versionUpdate >= .recommended {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                                    .foregroundColor(iconColor)
+                            }
+                            Text(versionUpdate.localizedDescription)
+                                .bold()
                         }
-                    }
-                    .accentColor(.primary)
-                    .padding(.vertical, 5)
-                }
-            }
+                        .padding(.vertical, 5)
 
-            Section {
-                HStack {
-                    Text("Current Version")
-                    Spacer()
-                    Text(currentVersion)
-                        .foregroundColor(.secondary)
+                        Text(bodyText)
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.bottom, 5)
+
+                        Divider()
+
+                        Button(action: { openAppStore?() }) {
+                            HStack {
+                                Text("App Store to Download and Install")
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .foregroundColor(.gray)
+                                    .font(.footnote)
+                            }
+                        }
+                        .accentColor(.primary)
+                        .padding(.vertical, 5)
+                    }
+                }
+
+                Section {
+                    HStack {
+                        Text("Current Version")
+                        Spacer()
+                        Text(currentVersion)
+                            .foregroundColor(.secondary)
+                    }
                 }
             }
+            .elaraRows()
         }
         .insetGroupedListStyle()
         .navigationBarTitle(Text("Software Update"))

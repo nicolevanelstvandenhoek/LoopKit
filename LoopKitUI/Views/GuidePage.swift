@@ -25,13 +25,16 @@ public struct GuidePage<Content, ActionAreaContent>: View where Content: View, A
     public var body: some View {
         VStack(spacing: 0) {
             List {
-                if self.horizontalSizeClass == .compact {
-                    Section(header: EmptyView(), footer: EmptyView()) {
+                Group {
+                    if self.horizontalSizeClass == .compact {
+                        Section(header: EmptyView(), footer: EmptyView()) {
+                            self.content
+                        }
+                    } else {
                         self.content
                     }
-                } else {
-                    self.content
                 }
+                .elaraRows()
             }
             .insetGroupedListStyle()
             VStack {

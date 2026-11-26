@@ -43,13 +43,16 @@ struct MockPumpManagerSettingsView: View {
     
     var body: some View {
         List {
-            statusSection
+            Group {
+                statusSection
             
-            activitySection
+                activitySection
             
-            configurationSection
+                configurationSection
             
-            supportSection
+                supportSection
+            }
+            .elaraRows()
         }
         .insetGroupedListStyle()
         .navigationBarItems(trailing: doneButton)
@@ -444,35 +447,39 @@ private struct ManualTempBasalEntryView: View {
         NavigationView {
             VStack {
                 List {
-                    HStack {
-                        Text(LocalizedString("Rate", comment: "Label text for basal rate summary"))
-                        Spacer()
-                        Text(String(format: LocalizedString("%1$@ for %2$@", comment: "Summary string for temporary basal rate configuration page"), formatRate(rateEntered), formatDuration(durationEntered)))
-                    }
-                    HStack {
-                        Picker(selection: $rateEntered) {
-                            ForEach(allowedRates, id: \.self) { value in
-                                Text(formatRate(value))
-                            }
-                        } label: { EmptyView() }
-                            .pickerStyle(.wheel)
+                    Group {
+                        HStack {
+                            Text(LocalizedString("Rate", comment: "Label text for basal rate summary"))
+                            Spacer()
+                            Text(String(format: LocalizedString("%1$@ for %2$@", comment: "Summary string for temporary basal rate configuration page"), formatRate(rateEntered), formatDuration(durationEntered)))
+                        }
+                        HStack {
+                            Picker(selection: $rateEntered) {
+                                ForEach(allowedRates, id: \.self) { value in
+                                    Text(formatRate(value))
+                                }
+                            } label: { EmptyView() }
+                                .pickerStyle(.wheel)
 
-                        Picker(selection: $durationEntered) {
-                            ForEach(supportedDurations, id: \.self) { value in
-                                Text(formatDuration(value))
-                            }
-                        } label: { EmptyView() }
-                            .pickerStyle(.wheel)
-                    }
-                    .frame(maxHeight: 162.0)
+                            Picker(selection: $durationEntered) {
+                                ForEach(supportedDurations, id: \.self) { value in
+                                    Text(formatDuration(value))
+                                }
+                            } label: { EmptyView() }
+                                .pickerStyle(.wheel)
+                        }
+                        .frame(maxHeight: 162.0)
 
-                    Section {
-                        Text(LocalizedString("Your insulin delivery will not be automatically adjusted until the temporary basal rate finishes or is canceled.", comment: "Description text on manual temp basal action sheet"))
-                            .font(.footnote)
-                            .foregroundColor(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                        Section {
+                            Text(LocalizedString("Your insulin delivery will not be automatically adjusted until the temporary basal rate finishes or is canceled.", comment: "Description text on manual temp basal action sheet"))
+                                .font(.footnote)
+                                .foregroundColor(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
+                    .elaraRows()
                 }
+                .elaraListBackground()
                 Button(action: {
                     enacting = true
                     enactBasal(rateEntered, durationEntered) { error in
