@@ -2546,7 +2546,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CR's"
+            "value" : "Koolhydraatratio's"
           }
         },
         "pl" : {
@@ -13194,7 +13194,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je CR is het aantal gram koolhydraten dat wordt verwerkt door één eenheid insuline."
+            "value" : "Je koolhydraatratio is het aantal gram koolhydraten dat wordt verwerkt door één eenheid insuline."
           }
         },
         "pl" : {

@@ -6521,7 +6521,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CR's"
+            "value" : "Koolhydraatratio's"
           }
         },
         "pl" : {
@@ -13273,7 +13273,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoge CR"
+            "value" : "Hoge koolhydraatratio"
           }
         },
         "pl" : {
@@ -15789,7 +15789,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lage CR"
+            "value" : "Lage koolhydraatratio"
           }
         },
         "pl" : {
@@ -22709,7 +22709,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CR opslaan?"
+            "value" : "Koolhydraatratio opslaan?"
           }
         },
         "pl" : {
@@ -32260,7 +32260,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je kunt verschillende CR's voor verschillende tijdstippen op de dag toevoegen met de ➕."
+            "value" : "Je kunt verschillende koolhydraatratio's voor verschillende tijdstippen op de dag toevoegen met de ➕."
           }
         },
         "pl" : {
