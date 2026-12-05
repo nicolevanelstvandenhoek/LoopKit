@@ -18556,7 +18556,15 @@
       }
     },
     "Not set" : {
-      "comment" : "Accessibility label for a setting that has no value"
+      "comment" : "Accessibility label for a setting that has no value",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet ingesteld"
+          }
+        }
+      }
     },
     "Note" : {
       "localizations" : {
