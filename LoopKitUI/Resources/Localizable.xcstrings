@@ -18555,6 +18555,9 @@
         }
       }
     },
+    "Not set" : {
+      "comment" : "Accessibility label for a setting that has no value"
+    },
     "Note" : {
       "localizations" : {
         "nl" : {
