@@ -16,6 +16,6 @@ extension UIColor {
 // See: https://developer.apple.com/ios/human-interface-guidelines/visual-design/color/
 extension UIColor {
     private static func higRed() -> UIColor {
-        return UIColor(red: 1, green: 59 / 255, blue: 48 / 255, alpha: 1)
+        return UIColor(red: 228 / 255, green: 53 / 255, blue: 79 / 255, alpha: 1) // LoopRed
     }
 }
