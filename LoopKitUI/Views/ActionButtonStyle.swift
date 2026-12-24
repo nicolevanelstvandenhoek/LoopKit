@@ -33,7 +33,8 @@ public struct ActionButtonStyle: ButtonStyle {
             edgeColor = .clear
         case .destructive:
             fontColor = .white
-            backgroundColor = .pink
+            // Elara: the same red as the rest of the app
+            backgroundColor = ElaraStyle.isActive ? Color("LoopRed") : .pink
             edgeColor = .clear
         case .secondary:
             fontColor = .accentColor
