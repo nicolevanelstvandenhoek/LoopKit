@@ -36,7 +36,7 @@ public struct Callout<Content: View>: View {
             case .caution:
                 return .orange
             case .warning:
-                return .red
+                return Color("LoopRed")
             }
         }
         
