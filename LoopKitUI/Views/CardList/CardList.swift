@@ -58,6 +58,8 @@ public struct CardList<Trailer: View>: View {
         self.trailer = nil
     }
 
+    @Environment(\.colorScheme) private var colorScheme
+
     public var body: some View {
         ScrollView {
             VStack(spacing: 4) {
@@ -71,7 +73,11 @@ public struct CardList<Trailer: View>: View {
                 }
             }
         }
-        .background(Color(.systemGroupedBackground))
+        .background(
+            ElaraStyle.isActive
+                ? AnyView(ElaraStyle.background(colorScheme).ignoresSafeArea())
+                : AnyView(Color(.systemGroupedBackground))
+        )
     }
 
     @ViewBuilder
@@ -85,7 +91,7 @@ public struct CardList<Trailer: View>: View {
             }
             .padding()
             .padding(.bottom, 4)
-            .background(Color(.systemGroupedBackground))
+            .background(ElaraStyle.isActive ? Color.clear : Color(.systemGroupedBackground))
         } else {
             Spacer()
         }

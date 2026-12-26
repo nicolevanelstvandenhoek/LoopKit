@@ -81,7 +81,7 @@ public struct ConfigurationPage<ActionAreaContent: View>: View {
                 }
             }
             .padding(.bottom) // FIXME: unnecessary on iPhone 8 size devices
-            .background(Color(.secondarySystemGroupedBackground).shadow(radius: 5))
+            .elaraBottomBarBackground()
         }
         .edgesIgnoringSafeArea(.bottom)
     }

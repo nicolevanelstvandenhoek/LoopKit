@@ -194,7 +194,7 @@ public struct CreatePresetView: View {
             guardrailWarningIfNecessary
             actionButton
         }
-        .background(Color(.secondarySystemGroupedBackground).shadow(radius: 5))
+        .elaraBottomBarBackground()
     }
 
     private var actionButton: some View {

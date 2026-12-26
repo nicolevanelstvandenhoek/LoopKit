@@ -43,7 +43,7 @@ public struct CardSectionScrollView<Content: View, ActionArea: View>: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
-                .background(Color(.secondarySystemGroupedBackground).shadow(radius: 5))
+                .elaraBottomBarBackground()
             }
         }
         .background(Color(.systemGroupedBackground))

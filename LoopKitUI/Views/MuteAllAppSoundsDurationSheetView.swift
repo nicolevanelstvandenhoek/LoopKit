@@ -117,7 +117,7 @@ public struct DurationSheet: View {
             }
             .padding([.horizontal, .top])
             .padding(.bottom, 2)
-            .background(Color(.secondarySystemGroupedBackground).shadow(radius: 5).ignoresSafeArea())
+            .elaraBottomBarBackground(ignoresSafeArea: true)
             .readContentHeight(to: $sheetActionContentHeight)
         }
         .sheetDetent(height: sheetContentHeight + sheetActionContentHeight)

@@ -45,6 +45,11 @@ public enum ElaraStyle {
             : LinearGradient(colors: [Color(red: 0.86, green: 0.92, blue: 0.81), Color(red: 0.96, green: 0.97, blue: 0.94)], startPoint: .top, endPoint: .bottom)
     }
 
+    /// The color at the bottom of `background(_:)`.
+    public static func bottomColor(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(red: 0.04, green: 0.06, blue: 0.11) : Color(red: 0.96, green: 0.97, blue: 0.94)
+    }
+
     /// Translucent card fill for list rows, the same as Trio's own Elara cards
     /// (white 5 % by night, white 72 % by day), instead of the grey grouped cells.
     public static let rowFill = Color(UIColor { traits in
@@ -78,5 +83,32 @@ extension View {
     /// Puts lists on the Elara gradient while Trio's Elara skin is on; no change otherwise.
     public func elaraListBackground() -> some View {
         modifier(ElaraListBackground())
+    }
+}
+
+fileprivate struct ElaraBottomBarBackground: ViewModifier {
+    let ignoresSafeArea: Bool
+    @Environment(\.colorScheme) private var colorScheme
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if ElaraStyle.isActive {
+            // Elara: no grey bar; the bar takes the bottom color of the list's gradient,
+            // so the buttons sit on one continuous background
+            content
+                .padding(.bottom, 8)
+                .background(ElaraStyle.bottomColor(colorScheme).ignoresSafeArea())
+        } else if ignoresSafeArea {
+            content.background(Color(UIColor.secondarySystemGroupedBackground).shadow(radius: 5).ignoresSafeArea())
+        } else {
+            content.background(Color(UIColor.secondarySystemGroupedBackground).shadow(radius: 5))
+        }
+    }
+}
+
+extension View {
+    /// Background of the button bar at the bottom of device and setup screens:
+    /// grey with a shadow normally, none with the Elara skin.
+    public func elaraBottomBarBackground(ignoresSafeArea: Bool = false) -> some View {
+        modifier(ElaraBottomBarBackground(ignoresSafeArea: ignoresSafeArea))
     }
 }
