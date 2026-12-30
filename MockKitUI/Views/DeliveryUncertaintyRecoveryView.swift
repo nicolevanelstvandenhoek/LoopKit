@@ -26,9 +26,8 @@ struct DeliveryUncertaintyRecoveryView: View, HorizontalSizeClassOverride {
                     self.dismiss()
                 }) {
                     Text(LocalizedString("Recover Simulator", comment: "Button title recovering comms"))
-                    .actionButtonStyle()
-                    .padding()
                 }
+                .buttonStyle(ActionButtonStyle())
             }
             .environment(\.horizontalSizeClass, horizontalOverride)
             .navigationBarTitle(Text(LocalizedString("Comms Recovery", comment: "Navigation bar title for delivery uncertainty recovery screen")), displayMode: .large)

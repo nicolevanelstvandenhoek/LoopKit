@@ -34,6 +34,12 @@ public class SettingsStore {
     }
     private let lockedLatestSettings: Locked<StoredSettings?>
 
+    private struct HistoryCache {
+        var generation = 0
+        var settings: [StoredSettings]?
+    }
+    private let historyCache = Locked(HistoryCache())
+
     private let store: PersistenceController
     private let expireAfter: TimeInterval
     private let dataAccessQueue = DispatchQueue(label: "com.loopkit.SettingsStore.dataAccessQueue", qos: .utility)
@@ -98,6 +104,7 @@ public class SettingsStore {
                 }
             }
 
+            self.invalidateHistoryCache()
             self.latestSettings = settings
             self.purgeExpiredSettings()
             completion(error)
@@ -142,6 +149,7 @@ public class SettingsStore {
                 purgeError = error
             }
         }
+        invalidateHistoryCache()
 
         if let purgeError = purgeError {
             completion?(purgeError)
@@ -216,36 +224,43 @@ extension SettingsStore {
     ///   - limit: If non-nill, specify the max number of stored settings to return.
     ///   - returns: A list of `StoredSettings` objects.
     public func getStoredSettings(start: Date? = nil, end: Date? = nil, limit: Int? = nil) async throws -> [StoredSettings] {
-        return try await withCheckedThrowingContinuation({ continuation in
-            self.store.managedObjectContext.performAndWait {
-                let request: NSFetchRequest<SettingsObject> = SettingsObject.fetchRequest()
+        var matching = try settingsHistory().reversed().filter { settings in
+            (start.map { settings.date >= $0 } ?? true) && (end.map { settings.date <= $0 } ?? true)
+        }
+        if let limit, matching.count > limit {
+            matching.removeLast(matching.count - limit)
+        }
+        return matching
+    }
 
-                var predicates = [NSPredicate]()
-                if let start {
-                    predicates.append(NSPredicate(format: "date >= %@", start as NSDate))
-                }
-                if let end {
-                    predicates.append(NSPredicate(format: "date <= %@", end as NSDate))
-                }
-                if predicates.count > 1 {
-                    request.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: predicates)
-                } else {
-                    request.predicate = predicates.first
-                }
+    /// All stored settings, oldest first, decoded once and kept until the next write or purge.
+    private func settingsHistory() throws -> [StoredSettings] {
+        let cache = historyCache.value
+        if let settings = cache.settings {
+            return settings
+        }
 
-                request.sortDescriptors = [NSSortDescriptor(key: "date", ascending: false)]
-                if let limit {
-                    request.fetchLimit = limit
-                }
+        var result: Result<[StoredSettings], Error> = .success([])
+        store.managedObjectContext.performAndWait {
+            let request: NSFetchRequest<SettingsObject> = SettingsObject.fetchRequest()
+            request.sortDescriptors = [NSSortDescriptor(key: "date", ascending: true)]
+            result = Result { try self.store.managedObjectContext.fetch(request).compactMap { self.decodeSettings(fromData: $0.data) } }
+        }
+        let settings = try result.get()
 
-                do {
-                    let stored = try self.store.managedObjectContext.fetch(request)
-                    continuation.resume(returning: stored.compactMap { self.decodeSettings(fromData: $0.data) })
-                } catch {
-                    continuation.resume(throwing: error)
-                }
+        historyCache.mutate { current in
+            if current.generation == cache.generation {
+                current.settings = settings
             }
-        })
+        }
+        return settings
+    }
+
+    private func invalidateHistoryCache() {
+        historyCache.mutate { cache in
+            cache.generation += 1
+            cache.settings = nil
+        }
     }
 
     public func executeSettingsQuery(fromQueryAnchor queryAnchor: QueryAnchor?, limit: Int, completion: @escaping (SettingsQueryResult) -> Void) {
@@ -325,6 +340,23 @@ public struct StoredSettings: Equatable {
     // This is the user's display preference glucose unit. TODO: Rename?
     public var bloodGlucoseUnit: LoopUnit?
     public var automaticDosingStrategy: AutomaticDosingStrategy
+    /// The basal rates the pump supports, or nil when no pump is configured.
+    public var pumpSupportedBasalRates: [Double]?
+    /// The most basal rate entries the pump can store, or nil when no pump is configured.
+    public var pumpMaximumBasalScheduleEntryCount: Int?
+    /// Every profile with Default first, or empty when Default, holding the live schedules, is the only one. The
+    /// active profile's entry may lag the live schedules; `resolvedTherapyProfiles` has the current values.
+    public var therapyProfiles: [TherapyProfile]
+    /// The profile the live schedules belong to; nil means Default.
+    public var activeProfileName: String?
+    /// The weekly profile starts.
+    public var scheduledSwitches: [ScheduledProfileSwitch]
+    /// Scheduled starts up to this instant are settled: run, superseded or skipped.
+    public var scheduledSwitchesSettledAt: Date?
+    /// What made the active profile change last.
+    public var activeProfileSwitchTrigger: TherapyProfileSwitchTrigger?
+    /// The remote command that made the active profile change last; nil unless the trigger is remote.
+    public var activeProfileSwitchRequest: RemoteRequest?
     public var syncIdentifier: UUID
 
     public init(date: Date = Date(),
@@ -348,6 +380,14 @@ public struct StoredSettings: Equatable {
                 pumpDevice: HKDevice? = nil,
                 bloodGlucoseUnit: LoopUnit? = nil,
                 automaticDosingStrategy: AutomaticDosingStrategy = .tempBasalOnly,
+                pumpSupportedBasalRates: [Double]? = nil,
+                pumpMaximumBasalScheduleEntryCount: Int? = nil,
+                therapyProfiles: [TherapyProfile] = [],
+                activeProfileName: String? = nil,
+                scheduledSwitches: [ScheduledProfileSwitch] = [],
+                scheduledSwitchesSettledAt: Date? = nil,
+                activeProfileSwitchTrigger: TherapyProfileSwitchTrigger? = nil,
+                activeProfileSwitchRequest: RemoteRequest? = nil,
                 syncIdentifier: UUID = UUID()) {
         self.date = date
         self.controllerTimeZone = controllerTimeZone
@@ -370,7 +410,53 @@ public struct StoredSettings: Equatable {
         self.pumpDevice = pumpDevice
         self.bloodGlucoseUnit = bloodGlucoseUnit
         self.automaticDosingStrategy = automaticDosingStrategy
+        self.pumpSupportedBasalRates = pumpSupportedBasalRates
+        self.pumpMaximumBasalScheduleEntryCount = pumpMaximumBasalScheduleEntryCount
+        self.therapyProfiles = therapyProfiles
+        self.activeProfileName = activeProfileName
+        self.scheduledSwitches = scheduledSwitches
+        self.scheduledSwitchesSettledAt = scheduledSwitchesSettledAt
+        self.activeProfileSwitchTrigger = activeProfileSwitchTrigger
+        self.activeProfileSwitchRequest = activeProfileSwitchRequest
         self.syncIdentifier = syncIdentifier
+    }
+}
+
+extension StoredSettings {
+    /// The live schedules as a profile named after the active profile, or nil when any schedule is missing.
+    public var liveTherapyProfile: TherapyProfile? {
+        TherapyProfile(name: TherapyProfiles.activeName(activeProfileName),
+                       glucoseTargetRangeSchedule: glucoseTargetRangeSchedule,
+                       carbRatioSchedule: carbRatioSchedule,
+                       basalRateSchedule: basalRateSchedule,
+                       insulinSensitivitySchedule: insulinSensitivitySchedule)
+    }
+
+    /// Every profile with Default first, the active one holding the live schedules. Before any other profile exists
+    /// this is Default alone.
+    public var resolvedTherapyProfiles: [TherapyProfile] {
+        TherapyProfiles.resolved(therapyProfiles, activeProfileName: activeProfileName, live: liveTherapyProfile)
+    }
+
+    /// The rules profiles were checked against with these settings, or nil when no pump was configured.
+    public var therapyProfileValidator: TherapyProfileValidator? {
+        guard let pumpSupportedBasalRates else {
+            return nil
+        }
+        return TherapyProfileValidator(supportedBasalRates: pumpSupportedBasalRates,
+                                       maximumBasalRatePerHour: maximumBasalRatePerHour,
+                                       maximumBasalScheduleEntryCount: pumpMaximumBasalScheduleEntryCount,
+                                       suspendThreshold: suspendThreshold)
+    }
+}
+
+/// An element that decodes as nil when it can not be read, so one unreadable element does not lose the settings
+/// stored with it.
+struct Lossy<Value: Decodable>: Decodable {
+    let value: Value?
+
+    init(from decoder: Decoder) throws {
+        value = try? Value(from: decoder)
     }
 }
 
@@ -402,6 +488,14 @@ extension StoredSettings: Codable {
                   pumpDevice: try container.decodeIfPresent(CodableDevice.self, forKey: .pumpDevice)?.device,
                   bloodGlucoseUnit: bloodGlucoseUnit,
                   automaticDosingStrategy: try container.decodeIfPresent(AutomaticDosingStrategy.self, forKey: .automaticDosingStrategy) ?? .tempBasalOnly,
+                  pumpSupportedBasalRates: try container.decodeIfPresent([Double].self, forKey: .pumpSupportedBasalRates),
+                  pumpMaximumBasalScheduleEntryCount: try container.decodeIfPresent(Int.self, forKey: .pumpMaximumBasalScheduleEntryCount),
+                  therapyProfiles: (try? container.decodeIfPresent([Lossy<TherapyProfile>].self, forKey: .therapyProfiles))??.compactMap(\.value) ?? [],
+                  activeProfileName: try container.decodeIfPresent(String.self, forKey: .activeProfileName),
+                  scheduledSwitches: (try? container.decodeIfPresent([Lossy<ScheduledProfileSwitch>].self, forKey: .scheduledSwitches))??.compactMap(\.value) ?? [],
+                  scheduledSwitchesSettledAt: try container.decodeIfPresent(Date.self, forKey: .scheduledSwitchesSettledAt),
+                  activeProfileSwitchTrigger: try container.decodeIfPresent(TherapyProfileSwitchTrigger.self, forKey: .activeProfileSwitchTrigger),
+                  activeProfileSwitchRequest: try? container.decodeIfPresent(RemoteRequest.self, forKey: .activeProfileSwitchRequest),
                   syncIdentifier: try container.decode(UUID.self, forKey: .syncIdentifier))
     }
 
@@ -429,6 +523,18 @@ extension StoredSettings: Codable {
         try container.encodeIfPresent(pumpDevice.map { CodableDevice($0) }, forKey: .pumpDevice)
         try container.encode(bloodGlucoseUnit.unitString, forKey: .bloodGlucoseUnit)
         try container.encode(automaticDosingStrategy, forKey: .automaticDosingStrategy)
+        try container.encodeIfPresent(pumpSupportedBasalRates, forKey: .pumpSupportedBasalRates)
+        try container.encodeIfPresent(pumpMaximumBasalScheduleEntryCount, forKey: .pumpMaximumBasalScheduleEntryCount)
+        if !therapyProfiles.isEmpty {
+            try container.encode(therapyProfiles, forKey: .therapyProfiles)
+        }
+        try container.encodeIfPresent(activeProfileName, forKey: .activeProfileName)
+        if !scheduledSwitches.isEmpty {
+            try container.encode(scheduledSwitches, forKey: .scheduledSwitches)
+        }
+        try container.encodeIfPresent(scheduledSwitchesSettledAt, forKey: .scheduledSwitchesSettledAt)
+        try container.encodeIfPresent(activeProfileSwitchTrigger, forKey: .activeProfileSwitchTrigger)
+        try container.encodeIfPresent(activeProfileSwitchRequest, forKey: .activeProfileSwitchRequest)
         try container.encode(syncIdentifier, forKey: .syncIdentifier)
     }
 
@@ -472,6 +578,14 @@ extension StoredSettings: Codable {
         case pumpDevice
         case bloodGlucoseUnit
         case automaticDosingStrategy
+        case pumpSupportedBasalRates
+        case pumpMaximumBasalScheduleEntryCount
+        case therapyProfiles
+        case activeProfileName
+        case scheduledSwitches
+        case scheduledSwitchesSettledAt
+        case activeProfileSwitchTrigger
+        case activeProfileSwitchRequest
         case syncIdentifier
     }
 }
@@ -577,6 +691,7 @@ extension SettingsStore {
                 }
                 error = self.store.save()
             }
+            self.invalidateHistoryCache()
 
             guard error == nil else {
                 completion(error)

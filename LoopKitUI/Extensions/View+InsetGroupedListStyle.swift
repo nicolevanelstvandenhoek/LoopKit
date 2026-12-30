@@ -112,3 +112,46 @@ extension View {
         modifier(ElaraBottomBarBackground(ignoresSafeArea: ignoresSafeArea))
     }
 }
+
+fileprivate struct ElaraPageBackground: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if ElaraStyle.isActive {
+            content.background(ElaraStyle.background(colorScheme).ignoresSafeArea())
+        } else {
+            content.background(Color(.systemGroupedBackground).ignoresSafeArea(.container))
+        }
+    }
+}
+
+fileprivate struct ElaraActionAreaBackground: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    @ViewBuilder func body(content: Content) -> some View {
+        content.background {
+            if ElaraStyle.isActive {
+                // Elara: no grey bar, the buttons sit on the bottom color of the gradient
+                ElaraStyle.bottomColor(colorScheme)
+                    .ignoresSafeArea([.container, .keyboard], edges: [.bottom, .horizontal])
+            } else {
+                Color(.secondarySystemGroupedBackground)
+                    .shadow(radius: 5)
+                    .ignoresSafeArea([.container, .keyboard], edges: [.bottom, .horizontal])
+            }
+        }
+    }
+}
+
+extension View {
+    /// Page background behind a card list or setup page: the Elara gradient with the skin on,
+    /// the grouped background otherwise.
+    public func elaraPageBackground() -> some View {
+        modifier(ElaraPageBackground())
+    }
+
+    /// Background of the pinned action area before iOS 26 (from iOS 26 on it is a glass card).
+    func elaraActionAreaBackground() -> some View {
+        modifier(ElaraActionAreaBackground())
+    }
+}

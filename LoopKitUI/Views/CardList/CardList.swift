@@ -71,12 +71,13 @@ public struct CardList<Trailer: View>: View {
                 if let trailer = trailer {
                     trailer
                 }
+                ActionAreaInlineSlot()
             }
         }
         .background(
             ElaraStyle.isActive
                 ? AnyView(ElaraStyle.background(colorScheme).ignoresSafeArea())
-                : AnyView(Color(.systemGroupedBackground))
+                : AnyView(Color(.systemGroupedBackground).ignoresSafeArea(.container))
         )
     }
 

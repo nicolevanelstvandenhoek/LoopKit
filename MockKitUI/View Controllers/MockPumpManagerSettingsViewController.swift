@@ -98,6 +98,7 @@ final class MockPumpManagerSettingsViewController: UITableViewController {
         case crashOnBolus
         case crashOnTempBasal
         case uncertainDeliveryErrorToggle
+        case basalScheduleSyncErrorToggle
         case lastReconciliationDate
     }
     
@@ -270,6 +271,8 @@ final class MockPumpManagerSettingsViewController: UITableViewController {
                 return switchTableViewCell(for: indexPath, titled: LocalizedString("Crash on Temp Basal", comment: "Title for switch to enable a mock crash on temp basal"), boundTo: \.tempBasalShouldCrash)
             case .uncertainDeliveryErrorToggle:
                 return switchTableViewCell(for: indexPath, titled: LocalizedString("Next Delivery Command Uncertain", comment: "Title for switch to enable uncertain delivery on the next command"), boundTo: \.deliveryCommandsShouldTriggerUncertainDelivery)
+            case .basalScheduleSyncErrorToggle:
+                return switchTableViewCell(for: indexPath, titled: LocalizedString("Error on Basal Schedule Sync", comment: "Title for switch to enable a mock error on basal schedule sync"), boundTo: \.basalScheduleSyncShouldError)
             case .lastReconciliationDate:
                 let cell = tableView.dequeueReusableCell(withIdentifier: DateAndDurationTableViewCell.className, for: indexPath) as! DateAndDurationTableViewCell
                 cell.titleLabel.text = LocalizedString("Last Reconciliation Date", comment: "Label for last reconciliation date cell")
@@ -390,7 +393,7 @@ final class MockPumpManagerSettingsViewController: UITableViewController {
                 let view = InsulinTypeSetting(initialValue: pumpManager.state.insulinType, supportedInsulinTypes: InsulinType.allCases, allowUnsetInsulinType: true) { (newType) in
                     self.pumpManager.state.insulinType = newType
                 }
-                let vc = DismissibleHostingController(content: view) {
+                let vc = DismissibleHostingController(content: view, isModalInPresentation: false) {
                     tableView.reloadRows(at: [indexPath], with: .automatic)
                 }
                 vc.title = LocalizedString("Insulin Type", comment: "Controller title for insulin type selection screen")

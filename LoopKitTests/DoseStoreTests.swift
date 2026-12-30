@@ -26,6 +26,39 @@ class DoseStoreDelegateMock: DoseStoreDelegate {
     }
 }
 
+class HeldBasalHistoryDoseStoreDelegate: DoseStoreDelegateMock {
+    private let lock = NSLock()
+    private var holdNextCall = false
+    private var heldCall: CheckedContinuation<Void, Never>?
+    var onHeld: (() -> Void)?
+
+    func holdNextBasalHistoryCall() {
+        lock.withLock { holdNextCall = true }
+    }
+
+    func releaseHeldCall() {
+        let continuation = lock.withLock {
+            defer { heldCall = nil }
+            return heldCall
+        }
+        continuation?.resume()
+    }
+
+    override func scheduledBasalHistory(from start: Date, to end: Date) async throws -> [AbsoluteScheduleValue<Double>] {
+        let hold = lock.withLock {
+            defer { holdNextCall = false }
+            return holdNextCall
+        }
+        if hold {
+            await withCheckedContinuation { continuation in
+                lock.withLock { heldCall = continuation }
+                onHeld?()
+            }
+        }
+        return try await super.scheduledBasalHistory(from: start, to: end)
+    }
+}
+
 class DoseStoreTests: PersistenceControllerTestCase {
     
     let doseStoreDelegate = DoseStoreDelegateMock()
@@ -108,14 +141,14 @@ class DoseStoreTests: PersistenceControllerTestCase {
             bolus1.date = DateFormatter.descriptionFormatter.date(from: "2018-04-30 02:12:42 +0000")
             bolus1.raw = Data(hexadecimalString: "0100a600a6001b006a0c335d12")!
             bolus1.type = PumpEventType.bolus
-            bolus1.dose = DoseEntry(type: .bolus, startDate: bolus1.date!, value: 4.15, unit: .units, decisionId: nil, syncIdentifier: bolus1.raw?.hexadecimalString)
+            bolus1.dose = DoseEntry(type: .bolus, startDate: bolus1.date!, value: 4.15, unit: .units, doseId: nil, syncIdentifier: bolus1.raw?.hexadecimalString)
             
             let bolus2 = PumpEvent(context: cacheStore.managedObjectContext)
             
             bolus2.date = DateFormatter.descriptionFormatter.date(from: "2018-04-30 00:00:00 +0000")
             bolus2.raw = Data(hexadecimalString: "0100a600a6001b006a0c335d12")!
             bolus2.type = PumpEventType.bolus
-            bolus2.dose = DoseEntry(type: .bolus, startDate: bolus2.date!, value: 0.15, unit: .units, decisionId: nil, syncIdentifier: bolus1.raw?.hexadecimalString)
+            bolus2.dose = DoseEntry(type: .bolus, startDate: bolus2.date!, value: 0.15, unit: .units, doseId: nil, syncIdentifier: bolus1.raw?.hexadecimalString)
             
             let request: NSFetchRequest<PumpEvent> = PumpEvent.fetchRequest()
             let eventsBeforeSave = try! cacheStore.managedObjectContext.fetch(request)
@@ -183,7 +216,7 @@ class DoseStoreTests: PersistenceControllerTestCase {
         // 2. Add a temp basal which has already ended. It should be saved to Health
         let pumpEvents1 = [
             NewPumpEvent(date: f("2018-12-12 17:35:58 +0000"), dose: nil, raw: UUID().data, title: "TempBasalPumpEvent(length: 8, rawData: 8 bytes, rateType: MinimedKit.TempBasalPumpEvent.RateType.Absolute, rate: 2.125, timestamp: calendar: gregorian (fixed) year: 2018 month: 12 day: 12 hour: 9 minute: 35 second: 58 isLeapMonth: false )", type: nil),
-            NewPumpEvent(date: f("2018-12-12 17:35:58 +0000"), dose: DoseEntry(type: .tempBasal, startDate: f("2018-12-12 17:35:58 +0000"), endDate: f("2018-12-12 18:05:58 +0000"), value: 2.125, unit: .unitsPerHour, decisionId: nil), raw: Data(hexadecimalString: "1601fa23094c12")!, title: "TempBasalDurationPumpEvent(length: 7, rawData: 7 bytes, duration: 30, timestamp: calendar: gregorian (fixed) year: 2018 month: 12 day: 12 hour: 9 minute: 35 second: 58 isLeapMonth: false )", type: .tempBasal)
+            NewPumpEvent(date: f("2018-12-12 17:35:58 +0000"), dose: DoseEntry(type: .tempBasal, startDate: f("2018-12-12 17:35:58 +0000"), endDate: f("2018-12-12 18:05:58 +0000"), value: 2.125, unit: .unitsPerHour, doseId: nil), raw: Data(hexadecimalString: "1601fa23094c12")!, title: "TempBasalDurationPumpEvent(length: 7, rawData: 7 bytes, duration: 30, timestamp: calendar: gregorian (fixed) year: 2018 month: 12 day: 12 hour: 9 minute: 35 second: 58 isLeapMonth: false )", type: .tempBasal)
         ]
         
         doseStore.insulinDeliveryStore.test_lastImmutableBasalEndDate = f("2018-12-12 17:35:58 +0000")
@@ -213,7 +246,7 @@ class DoseStoreTests: PersistenceControllerTestCase {
         doseStore.insulinDeliveryStore.test_currentDate = f("2018-12-12 18:16:23 +0000")
         
         let pumpEvents2 = [
-            NewPumpEvent(date: f("2018-12-12 18:05:14 +0000"), dose: DoseEntry(type: .bolus, startDate: f("2018-12-12 18:05:14 +0000"), endDate: f("2018-12-12 18:05:14 +0000"), value: 5.0, unit: .units, decisionId: nil), raw: Data(hexadecimalString: "01323200ce052a0c12")!, title: "BolusNormalPumpEvent(length: 9, rawData: 9 bytes, timestamp: calendar: gregorian (fixed) year: 2018 month: 12 day: 12 hour: 10 minute: 5 second: 14 isLeapMonth: false , unabsorbedInsulinRecord: nil, amount: 5.0, programmed: 5.0, unabsorbedInsulinTotal: 0.0, type: MinimedKit.BolusNormalPumpEvent.BolusType.normal, duration: 0.0, deliveryUnitsPerMinute: 1.5)", type: .bolus)
+            NewPumpEvent(date: f("2018-12-12 18:05:14 +0000"), dose: DoseEntry(type: .bolus, startDate: f("2018-12-12 18:05:14 +0000"), endDate: f("2018-12-12 18:05:14 +0000"), value: 5.0, unit: .units, doseId: nil), raw: Data(hexadecimalString: "01323200ce052a0c12")!, title: "BolusNormalPumpEvent(length: 9, rawData: 9 bytes, timestamp: calendar: gregorian (fixed) year: 2018 month: 12 day: 12 hour: 10 minute: 5 second: 14 isLeapMonth: false , unabsorbedInsulinRecord: nil, amount: 5.0, programmed: 5.0, unabsorbedInsulinTotal: 0.0, type: MinimedKit.BolusNormalPumpEvent.BolusType.normal, duration: 0.0, deliveryUnitsPerMinute: 1.5)", type: .bolus)
         ]
         
         let addPumpEvents2 = expectation(description: "add pumpEvents2")
@@ -242,7 +275,7 @@ class DoseStoreTests: PersistenceControllerTestCase {
         
         let pumpEvents3 = [
             NewPumpEvent(date: f("2018-12-12 18:16:31 +0000"), dose: nil, raw: UUID().data, title: "TempBasalPumpEvent(length: 8, rawData: 8 bytes, rateType: MinimedKit.TempBasalPumpEvent.RateType.Absolute, rate: 0.0, timestamp: calendar: gregorian (fixed) year: 2018 month: 12 day: 12 hour: 10 minute: 16 second: 31 isLeapMonth: false )", type: nil),
-            NewPumpEvent(date: f("2018-12-12 18:16:31 +0000"), dose: DoseEntry(type: .tempBasal, startDate: f("2018-12-12 18:16:31 +0000"), endDate: f("2018-12-12 18:46:31 +0000"), value: 0.0, unit: .unitsPerHour, decisionId: nil), raw: Data(hexadecimalString: "1601df100a4c12")!, title: "TempBasalDurationPumpEvent(length: 7, rawData: 7 bytes, duration: 30, timestamp: calendar: gregorian (fixed) year: 2018 month: 12 day: 12 hour: 10 minute: 16 second: 31 isLeapMonth: false )", type: .tempBasal),
+            NewPumpEvent(date: f("2018-12-12 18:16:31 +0000"), dose: DoseEntry(type: .tempBasal, startDate: f("2018-12-12 18:16:31 +0000"), endDate: f("2018-12-12 18:46:31 +0000"), value: 0.0, unit: .unitsPerHour, doseId: nil), raw: Data(hexadecimalString: "1601df100a4c12")!, title: "TempBasalDurationPumpEvent(length: 7, rawData: 7 bytes, duration: 30, timestamp: calendar: gregorian (fixed) year: 2018 month: 12 day: 12 hour: 10 minute: 16 second: 31 isLeapMonth: false )", type: .tempBasal),
         ]
         
         healthStore.setSaveHandler({ (objects, success, error) in
@@ -320,7 +353,7 @@ class DoseStoreTests: PersistenceControllerTestCase {
         
         // Add a temp basal. It hasn't finished yet, and should not be saved to Health
         let pumpEvents1 = [
-            NewPumpEvent(date: f("2018-11-29 10:59:28 +0000"), dose: DoseEntry(type: .tempBasal, startDate: f("2018-11-29 10:59:28 +0000"), endDate: f("2018-11-29 11:29:28 +0000"), value: 0.3, unit: .unitsPerHour, decisionId: nil, isMutable: true), raw: Data(hexadecimalString: "5bffc7cace53e48e87f7cfcb")!, title: "TempBasalDurationPumpEvent(length: 7, rawData: 7 bytes, duration: 30, timestamp: calendar: gregorian (fixed) year: 2018 month: 11 day: 29 hour: 2 minute: 59 second: 28 isLeapMonth: false )", type: .tempBasal)
+            NewPumpEvent(date: f("2018-11-29 10:59:28 +0000"), dose: DoseEntry(type: .tempBasal, startDate: f("2018-11-29 10:59:28 +0000"), endDate: f("2018-11-29 11:29:28 +0000"), value: 0.3, unit: .unitsPerHour, doseId: nil, isMutable: true), raw: Data(hexadecimalString: "5bffc7cace53e48e87f7cfcb")!, title: "TempBasalDurationPumpEvent(length: 7, rawData: 7 bytes, duration: 30, timestamp: calendar: gregorian (fixed) year: 2018 month: 11 day: 29 hour: 2 minute: 59 second: 28 isLeapMonth: false )", type: .tempBasal)
         ]
         
         healthStore.setSaveHandler({ (objects, success, error) in
@@ -351,8 +384,8 @@ class DoseStoreTests: PersistenceControllerTestCase {
         doseStore.insulinDeliveryStore.test_currentDate = f("2018-11-29 11:14:28 +0000")
         
         let pumpEvents3 = [
-            NewPumpEvent(date: f("2018-11-29 10:59:28 +0000"), dose: DoseEntry(type: .tempBasal, startDate: f("2018-11-29 10:59:28 +0000"), endDate: f("2018-11-29 11:09:27 +0000"), value: 0.3, unit: .unitsPerHour, decisionId: nil, isMutable: false), raw: Data(hexadecimalString: "5bffc7cace53e48e87f7cfcb")!, title: "TempBasalDurationPumpEvent(length: 7, rawData: 7 bytes, duration: 30, timestamp: calendar: gregorian (fixed) year: 2018 month: 11 day: 29 hour: 2 minute: 59 second: 28 isLeapMonth: false )", type: .tempBasal),
-            NewPumpEvent(date: f("2018-11-29 11:09:27 +0000"), dose: DoseEntry(type: .tempBasal, startDate: f("2018-11-29 11:09:27 +0000"), endDate: f("2018-11-29 11:39:27 +0000"), value: 0.325, unit: .unitsPerHour, decisionId: nil), raw: Data(hexadecimalString: "5bffca22ce53e48e87f7d624")!, title: "TempBasalDurationPumpEvent(length: 7, rawData: 7 bytes, duration: 30, timestamp: calendar: gregorian (fixed) year: 2018 month: 11 day: 29 hour: 3 minute: 9 second: 27 isLeapMonth: false )", type: .tempBasal)
+            NewPumpEvent(date: f("2018-11-29 10:59:28 +0000"), dose: DoseEntry(type: .tempBasal, startDate: f("2018-11-29 10:59:28 +0000"), endDate: f("2018-11-29 11:09:27 +0000"), value: 0.3, unit: .unitsPerHour, doseId: nil, isMutable: false), raw: Data(hexadecimalString: "5bffc7cace53e48e87f7cfcb")!, title: "TempBasalDurationPumpEvent(length: 7, rawData: 7 bytes, duration: 30, timestamp: calendar: gregorian (fixed) year: 2018 month: 11 day: 29 hour: 2 minute: 59 second: 28 isLeapMonth: false )", type: .tempBasal),
+            NewPumpEvent(date: f("2018-11-29 11:09:27 +0000"), dose: DoseEntry(type: .tempBasal, startDate: f("2018-11-29 11:09:27 +0000"), endDate: f("2018-11-29 11:39:27 +0000"), value: 0.325, unit: .unitsPerHour, doseId: nil), raw: Data(hexadecimalString: "5bffca22ce53e48e87f7d624")!, title: "TempBasalDurationPumpEvent(length: 7, rawData: 7 bytes, duration: 30, timestamp: calendar: gregorian (fixed) year: 2018 month: 11 day: 29 hour: 3 minute: 9 second: 27 isLeapMonth: false )", type: .tempBasal)
         ]
         
         let addPumpEvents3 = expectation(description: "add pumpEvents3")
@@ -383,7 +416,7 @@ class DoseStoreTests: PersistenceControllerTestCase {
         
         let pumpEvents4 = [
             NewPumpEvent(date: f("2018-11-29 11:14:28 +0000"), dose: nil, raw: UUID().data, title: "TempBasalPumpEvent(length: 8, rawData: 8 bytes, rateType: MinimedKit.TempBasalPumpEvent.RateType.Absolute, rate: 0, timestamp: calendar: gregorian (fixed) year: 2018 month: 11 day: 29 hour: 3 minute: 14 second: 28 isLeapMonth: false )", type: nil),
-            NewPumpEvent(date: f("2018-11-29 11:14:28 +0000"), dose: DoseEntry(type: .tempBasal, startDate: f("2018-11-29 11:14:28 +0000"), endDate: f("2018-11-29 11:14:28 +0000"), value: 0.0, unit: .unitsPerHour, decisionId: nil), raw: Data(hexadecimalString: "5bffced1ce53e48e87f7e33b")!, title: "TempBasalDurationPumpEvent(length: 7, rawData: 7 bytes, duration: 30, timestamp: calendar: gregorian (fixed) year: 2018 month: 11 day: 29 hour: 3 minute: 14 second: 28 isLeapMonth: false )", type: .tempBasal)
+            NewPumpEvent(date: f("2018-11-29 11:14:28 +0000"), dose: DoseEntry(type: .tempBasal, startDate: f("2018-11-29 11:14:28 +0000"), endDate: f("2018-11-29 11:14:28 +0000"), value: 0.0, unit: .unitsPerHour, doseId: nil), raw: Data(hexadecimalString: "5bffced1ce53e48e87f7e33b")!, title: "TempBasalDurationPumpEvent(length: 7, rawData: 7 bytes, duration: 30, timestamp: calendar: gregorian (fixed) year: 2018 month: 11 day: 29 hour: 3 minute: 14 second: 28 isLeapMonth: false )", type: .tempBasal)
         ]
         
         let addPumpEvents4 = expectation(description: "add pumpEvents4")
@@ -412,7 +445,7 @@ class DoseStoreTests: PersistenceControllerTestCase {
         doseStore.insulinDeliveryStore.test_currentDate = f("2018-11-29 11:24:28 +0000")
         
         let pumpEvents5 = [
-            NewPumpEvent(date: f("2018-11-29 11:14:28 +0000"), dose: DoseEntry(type: .tempBasal, startDate: f("2018-11-29 11:14:28 +0000"), endDate: f("2018-11-29 11:44:28 +0000"), value: 1.0, unit: .unitsPerHour, decisionId: nil, isMutable: true), raw: Data(hexadecimalString: "e48e87f7e33b5bffced1ce53")!, title: "TempBasalDurationPumpEvent(length: 7, rawData: 7 bytes, duration: 30, timestamp: calendar: gregorian (fixed) year: 2018 month: 11 day: 29 hour: 3 minute: 14 second: 28 isLeapMonth: false )", type: .tempBasal)
+            NewPumpEvent(date: f("2018-11-29 11:14:28 +0000"), dose: DoseEntry(type: .tempBasal, startDate: f("2018-11-29 11:14:28 +0000"), endDate: f("2018-11-29 11:44:28 +0000"), value: 1.0, unit: .unitsPerHour, doseId: nil, isMutable: true), raw: Data(hexadecimalString: "e48e87f7e33b5bffced1ce53")!, title: "TempBasalDurationPumpEvent(length: 7, rawData: 7 bytes, duration: 30, timestamp: calendar: gregorian (fixed) year: 2018 month: 11 day: 29 hour: 3 minute: 14 second: 28 isLeapMonth: false )", type: .tempBasal)
         ]
         
         let addPumpEvents5 = expectation(description: "add pumpEvents5")
@@ -481,7 +514,7 @@ class DoseStoreTests: PersistenceControllerTestCase {
         // 2. Add a temp basal which has already ended. It should persist in InsulinDeliveryStore.
         let pumpEvents1 = [
             NewPumpEvent(date: f("2018-12-12 17:35:00 +0000"), dose: nil, raw: UUID().data, title: "TempBasalPumpEvent(length: 8, rawData: 8 bytes, rateType: MinimedKit.TempBasalPumpEvent.RateType.Absolute, rate: 2.125, timestamp: calendar: gregorian (fixed) year: 2018 month: 12 day: 12 hour: 9 minute: 35 second: 0 isLeapMonth: false )", type: nil),
-            NewPumpEvent(date: f("2018-12-12 17:35:00 +0000"), dose: DoseEntry(type: .tempBasal, startDate: f("2018-12-12 17:35:00 +0000"), endDate: f("2018-12-12 18:05:00 +0000"), value: 2.125, unit: .unitsPerHour, decisionId: nil, wasProgrammedByPumpUI: true), raw: Data(hexadecimalString: "1601fa23094c12")!, title: "TempBasalDurationPumpEvent(length: 7, rawData: 7 bytes, duration: 30, timestamp: calendar: gregorian (fixed) year: 2018 month: 12 day: 12 hour: 9 minute: 35 second: 0 isLeapMonth: false )", type: .tempBasal)
+            NewPumpEvent(date: f("2018-12-12 17:35:00 +0000"), dose: DoseEntry(type: .tempBasal, startDate: f("2018-12-12 17:35:00 +0000"), endDate: f("2018-12-12 18:05:00 +0000"), value: 2.125, unit: .unitsPerHour, doseId: nil, wasProgrammedByPumpUI: true), raw: Data(hexadecimalString: "1601fa23094c12")!, title: "TempBasalDurationPumpEvent(length: 7, rawData: 7 bytes, duration: 30, timestamp: calendar: gregorian (fixed) year: 2018 month: 12 day: 12 hour: 9 minute: 35 second: 0 isLeapMonth: false )", type: .tempBasal)
         ]
         
         doseStore.insulinDeliveryStore.test_lastImmutableBasalEndDate = f("2018-12-12 17:35:00 +0000")
@@ -512,9 +545,143 @@ class DoseStoreTests: PersistenceControllerTestCase {
         XCTAssertTrue(doseEntries[0].wasProgrammedByPumpUI)
         
         XCTAssertEqual(f("2018-12-12 18:05:00 +0000"), doseStore.insulinDeliveryStore.test_lastImmutableBasalEndDate)
-        
+
     }
-    
+
+    func testAddPumpEventsKeepsDoseMetadata() async throws {
+        let formatter = DateFormatter.descriptionFormatter
+        let f = { (input) in
+            return formatter.date(from: input)!
+        }
+
+        let doseStoreInitialization = expectation(description: "Expect DoseStore to finish initialization")
+        let doseStore = await DoseStore(
+            cacheStore: cacheStore,
+            longestEffectDuration: .hours(4),
+            syncVersion: 1,
+            provenanceIdentifier: Bundle.main.bundleIdentifier!,
+            onReady: { _ in doseStoreInitialization.fulfill() },
+            test_currentDate: f("2018-12-12 18:07:14 +0000")
+        )
+        let doseStoreDelegate = DoseStoreDelegateMock()
+        doseStoreDelegate.basal = BasalRateSchedule.generateTimeline(
+            schedules: [(date: f("2018-12-12 00:00:00 +0000"), schedule: BasalRateSchedule(dailyItems: [RepeatingScheduleValue(startTime: 0, value: 1.0)])!)],
+            startDate: f("2018-12-11 00:00:00 +0000"),
+            endDate: f("2018-12-13 00:00:00 +0000")
+        )
+        doseStore.delegate = doseStoreDelegate
+        await fulfillment(of: [doseStoreInitialization], timeout: 30)
+        doseStore.insulinDeliveryStore.test_lastImmutableBasalEndDate = f("2018-12-12 18:00:00 +0000")
+        doseStore.insulinDeliveryStore.test_currentDate = f("2018-12-12 18:07:14 +0000")
+
+        let metadata = DoseMetadata(origin: .remote, decisionId: UUID(), activationType: .manualNoRecommendation)
+        let bolus = DoseEntry(type: .bolus, startDate: f("2018-12-12 18:05:14 +0000"), value: 1.5, unit: .units, doseId: UUID(), metadata: metadata, deliveredUnits: 1.5)
+        let event = NewPumpEvent(date: bolus.startDate, dose: bolus, raw: Data(hexadecimalString: "01323200ce052a0c12")!, title: "Bolus", type: .bolus)
+
+        try await doseStore.addPumpEvents([event], lastReconciliation: f("2018-12-12 18:07:14 +0000"))
+
+        let (_, pumpEvents) = try await doseStore.executePumpEventQuery(fromQueryAnchor: nil, limit: 10)
+        XCTAssertEqual(pumpEvents.count, 1)
+        XCTAssertEqual(pumpEvents[0].dose?.metadata, metadata)
+
+        let doseEntries = try await doseStore.insulinDeliveryStore.getDoseEntries()
+        let storedBolus = doseEntries.first { $0.doseId == bolus.doseId }
+        XCTAssertEqual(storedBolus?.type, .bolus)
+        XCTAssertEqual(storedBolus?.metadata, metadata)
+    }
+
+    func testAddPumpEventsKeepsComponentReplacement() async throws {
+        let formatter = DateFormatter.descriptionFormatter
+        let f = { (input) in
+            return formatter.date(from: input)!
+        }
+
+        let doseStoreInitialization = expectation(description: "Expect DoseStore to finish initialization")
+        let doseStore = await DoseStore(
+            cacheStore: cacheStore,
+            longestEffectDuration: .hours(4),
+            syncVersion: 1,
+            provenanceIdentifier: Bundle.main.bundleIdentifier!,
+            onReady: { _ in doseStoreInitialization.fulfill() },
+            test_currentDate: f("2018-12-12 18:07:14 +0000")
+        )
+        let doseStoreDelegate = DoseStoreDelegateMock()
+        doseStoreDelegate.basal = BasalRateSchedule.generateTimeline(
+            schedules: [(date: f("2018-12-12 00:00:00 +0000"), schedule: BasalRateSchedule(dailyItems: [RepeatingScheduleValue(startTime: 0, value: 1.0)])!)],
+            startDate: f("2018-12-11 00:00:00 +0000"),
+            endDate: f("2018-12-13 00:00:00 +0000")
+        )
+        doseStore.delegate = doseStoreDelegate
+        await fulfillment(of: [doseStoreInitialization], timeout: 30)
+
+        let replacement = ComponentReplacement(previous: .init(stopDate: f("2018-12-12 18:00:00 +0000"), reason: .expired), primes: [.init(target: .cannula, volume: 0.5)], expirationDate: f("2018-12-15 18:05:00 +0000"))
+        let event = NewPumpEvent(date: f("2018-12-12 18:05:00 +0000"), dose: nil, raw: Data("Pod Change".utf8), title: "Pod Change", type: .replaceComponent(componentType: .pump), componentReplacement: replacement)
+
+        try await doseStore.addPumpEvents([event], lastReconciliation: f("2018-12-12 18:07:14 +0000"))
+
+        let (_, pumpEvents) = try await doseStore.executePumpEventQuery(fromQueryAnchor: nil, limit: 10)
+        XCTAssertEqual(pumpEvents.map(\.componentReplacement), [replacement])
+    }
+
+    func testBolusStoredDuringAnotherBatchSyncIsKept() async throws {
+        let formatter = DateFormatter.descriptionFormatter
+        let f = { (input) in
+            return formatter.date(from: input)!
+        }
+
+        let doseStoreInitialization = expectation(description: "Expect DoseStore to finish initialization")
+        let doseStore = await DoseStore(
+            cacheStore: cacheStore,
+            longestEffectDuration: .hours(4),
+            syncVersion: 1,
+            provenanceIdentifier: Bundle.main.bundleIdentifier!,
+            onReady: { _ in doseStoreInitialization.fulfill() },
+            test_currentDate: f("2018-12-12 18:07:14 +0000")
+        )
+        let delegate = HeldBasalHistoryDoseStoreDelegate()
+        delegate.basal = BasalRateSchedule.generateTimeline(
+            schedules: [(date: f("2018-12-12 00:00:00 +0000"), schedule: BasalRateSchedule(dailyItems: [RepeatingScheduleValue(startTime: 0, value: 1.0)])!)],
+            startDate: f("2018-12-11 00:00:00 +0000"),
+            endDate: f("2018-12-13 00:00:00 +0000")
+        )
+        doseStore.delegate = delegate
+        await fulfillment(of: [doseStoreInitialization], timeout: 30)
+        doseStore.insulinDeliveryStore.test_lastImmutableBasalEndDate = f("2018-12-12 18:00:00 +0000")
+        doseStore.insulinDeliveryStore.test_currentDate = f("2018-12-12 18:07:14 +0000")
+
+        let lastReconciliation = f("2018-12-12 18:07:14 +0000")
+        let raw = Data(hexadecimalString: "01323200ce052a0c12")!
+        let mutableBolus = DoseEntry(type: .bolus, startDate: f("2018-12-12 18:06:00 +0000"), endDate: f("2018-12-12 18:06:40 +0000"), value: 1.0, unit: .units, deliveredUnits: 0.4, isMutable: true)
+        let finalizedBolus = DoseEntry(type: .bolus, startDate: f("2018-12-12 18:06:00 +0000"), endDate: f("2018-12-12 18:06:40 +0000"), value: 1.0, unit: .units, deliveredUnits: 1.0)
+
+        // An empty batch's sync reads the pump events, then waits on the delegate.
+        let held = expectation(description: "basal history call held")
+        delegate.onHeld = { held.fulfill() }
+        delegate.holdNextBasalHistoryCall()
+        let emptyBatch = Task {
+            try await doseStore.addPumpEvents([], lastReconciliation: lastReconciliation)
+        }
+        await fulfillment(of: [held], timeout: 10)
+
+        // The next batch reports a new bolus while that sync is waiting.
+        let bolusBatch = Task {
+            try await doseStore.addPumpEvents([NewPumpEvent(date: mutableBolus.startDate, dose: mutableBolus, raw: raw, title: "Bolus", type: .bolus)], lastReconciliation: lastReconciliation)
+        }
+        try await Task.sleep(for: .milliseconds(500))
+
+        delegate.releaseHeldCall()
+        try await emptyBatch.value
+        try await bolusBatch.value
+
+        var doses = try await doseStore.insulinDeliveryStore.getDoseEntries(includeMutable: true)
+        XCTAssertEqual(doses.filter { $0.type == .bolus }.map(\.isMutable), [true])
+
+        try await doseStore.addPumpEvents([NewPumpEvent(date: finalizedBolus.startDate, dose: finalizedBolus, raw: raw, title: "Bolus", type: .bolus)], lastReconciliation: lastReconciliation)
+
+        doses = try await doseStore.insulinDeliveryStore.getDoseEntries(includeMutable: true)
+        XCTAssertEqual(doses.filter { $0.type == .bolus }.map(\.deliveredUnits), [1.0])
+    }
+
     func testBasalInsertionBetweenTempBasals() async throws {
         let start = testingDate("2018-12-12 17:00:00 +0000")
         let now = start.addingTimeInterval(.minutes(20))
@@ -533,7 +700,7 @@ class DoseStoreTests: PersistenceControllerTestCase {
                     endDate: start.addingTimeInterval(.minutes(5)),
                     value: 1.5,
                     unit: .unitsPerHour,
-                    decisionId: nil,
+                    doseId: nil,
                     automatic: true),
                 raw: Data(hexadecimalString: "01")!,
                 title: "First Temp",
@@ -546,7 +713,7 @@ class DoseStoreTests: PersistenceControllerTestCase {
                     endDate: start.addingTimeInterval(.minutes(15)),
                     value: 1.5,
                     unit: .unitsPerHour,
-                    decisionId: nil,
+                    doseId: nil,
                     automatic: true),
                 raw: Data(hexadecimalString: "02")!,
                 title: "Second Temp",
@@ -576,7 +743,7 @@ class DoseStoreTests: PersistenceControllerTestCase {
         doseStore.insulinDeliveryStore.test_lastImmutableBasalEndDate = doseStart //.addingTimeInterval(.minutes(-2))
         
         let pumpEvent = [
-            NewPumpEvent(date: doseStart, dose: DoseEntry(type: .tempBasal, startDate: doseStart, endDate: doseStart.addingTimeInterval(.minutes(30)), value: 2.125, unit: .unitsPerHour, decisionId: nil, isMutable: true), raw: Data(hexadecimalString: "1234567890")!, title: "TempBasal Test Data", type: .tempBasal)
+            NewPumpEvent(date: doseStart, dose: DoseEntry(type: .tempBasal, startDate: doseStart, endDate: doseStart.addingTimeInterval(.minutes(30)), value: 2.125, unit: .unitsPerHour, doseId: nil, isMutable: true), raw: Data(hexadecimalString: "1234567890")!, title: "TempBasal Test Data", type: .tempBasal)
         ]
         
         try await doseStore.addPumpEvents(pumpEvent, lastReconciliation: currentTime)
@@ -606,7 +773,7 @@ class DoseStoreTests: PersistenceControllerTestCase {
                     endDate: testingDate("2024-06-04 17:01:27 +0000"),
                     value: 1.25,
                     unit: .unitsPerHour,
-                    decisionId: nil,
+                    doseId: nil,
                     deliveredUnits: 0.09980625328687837,
                     syncIdentifier: "74656d70426173616c20302e36323520323032342d30362d30345431363a35363a32375a",
                     automatic: true,
@@ -623,7 +790,7 @@ class DoseStoreTests: PersistenceControllerTestCase {
                     endDate: testingDate("2024-06-04 17:06:27 +0000"),
                     value: 0.3,
                     unit: .unitsPerHour,
-                    decisionId: nil,
+                    doseId: nil,
                     deliveredUnits: 0.04986030185585366,
                     syncIdentifier: "74656d70426173616c20302e313520323032342d30362d30345431373a30313a32375a",
                     automatic: true,
@@ -640,7 +807,7 @@ class DoseStoreTests: PersistenceControllerTestCase {
                     endDate: testingDate("2024-06-04 17:36:27 +0000"),
                     value: 0,
                     unit: .unitsPerHour,
-                    decisionId: nil,
+                    doseId: nil,
                     deliveredUnits: nil,
                     syncIdentifier: "74656d70426173616c20302e3020323032342d30362d30345431373a30363a32375a",
                     automatic: true,
@@ -657,7 +824,7 @@ class DoseStoreTests: PersistenceControllerTestCase {
                     endDate: testingDate("2024-06-04 17:14:20 +0000"),
                     value: 0.95,
                     unit: .units,
-                    decisionId: nil,
+                    doseId: nil,
                     deliveredUnits: nil,
                     syncIdentifier: "626f6c757320302e393520323032342d30362d30345431373a31333a34345a",
                     automatic: false,
@@ -674,7 +841,7 @@ class DoseStoreTests: PersistenceControllerTestCase {
                     endDate: testingDate("2024-06-04 17:22:59 +0000"),
                     value: 4.5,
                     unit: .units,
-                    decisionId: nil,
+                    doseId: nil,
                     deliveredUnits: nil,
                     syncIdentifier: "626f6c757320342e3520323032342d30362d30345431373a31393a35395a",
                     automatic: false,
@@ -764,7 +931,7 @@ class DoseStoreTests: PersistenceControllerTestCase {
                     endDate: testingDate("2024-10-14 16:27:07 +0000"),
                     value: 2.65,
                     unit: .unitsPerHour,
-                    decisionId: nil,
+                    doseId: nil,
                     deliveredUnits: 0.02,
                     syncIdentifier: "74656d70426173616c20312e33323520323032342d31302d31345431363a32323a30375a",
                     automatic: true,
@@ -781,7 +948,7 @@ class DoseStoreTests: PersistenceControllerTestCase {
                     endDate: testingDate("2024-10-14 16:36:20 +0000"),
                     value: 5.0,
                     unit: .unitsPerHour,
-                    decisionId: nil,
+                    doseId: nil,
                     deliveredUnits: 0.75,
                     syncIdentifier: "74656d70426173616c20322e3520323032342d31302d31345431363a32373a30375a",
                     automatic: true,
@@ -838,6 +1005,259 @@ class DoseStoreTests: PersistenceControllerTestCase {
         XCTAssertEqual(0.02, doses[0].deliveredUnits!, accuracy: 0.01) // First temp basal
         XCTAssertEqual(0.41, doses[1].deliveredUnits!, accuracy: 0.01) // Part of second temp
         XCTAssertEqual(0.75, doses[2].deliveredUnits!, accuracy: 0.01) // Reservoir
+    }
+
+    // A pod deactivation leaves a suspend with no resume. A Medtronic pump added afterwards reports
+    // BasalProfileStart (.basal) events, which do not close it.
+    private func podSuspendThenMedtronicEvents(now: Date, resumeAt resumeDate: Date?) -> [NewPumpEvent] {
+        var events = [
+            NewPumpEvent(date: now - .hours(3), dose: DoseEntry(suspendDate: now - .hours(3)), raw: Data("pod suspend".utf8), title: "Suspend"),
+            NewPumpEvent(date: now - .hours(2), dose: DoseEntry(type: .basal, startDate: now - .hours(2), endDate: now + .hours(22), value: 0.75, unit: .unitsPerHour), raw: Data("mdt basal profile start".utf8), title: "BasalProfileStart"),
+            NewPumpEvent(date: now - .hours(1), dose: DoseEntry(type: .bolus, startDate: now - .hours(1), endDate: now - .hours(1), value: 1.0, unit: .units, deliveredUnits: 1.0), raw: Data("mdt bolus".utf8), title: "Bolus"),
+        ]
+        if let resumeDate {
+            events.insert(NewPumpEvent(date: resumeDate, dose: DoseEntry(resumeDate: resumeDate), raw: Data("resume".utf8), title: "Resume"), at: 1)
+        }
+        return events
+    }
+
+    func testSuspendWithoutResumeCountsLaterBasalDeliveryAsSuspended() async throws {
+        let now = testingDate("2024-10-14 16:37:08 +0000")
+        let doseStore = await defaultStore(testingDate: now)
+        try await doseStore.addPumpEvents(podSuspendThenMedtronicEvents(now: now, resumeAt: nil), lastReconciliation: now)
+
+        let doses = try await doseStore.getNormalizedDoseEntries(start: now - .hours(6))
+
+        let suspend = try XCTUnwrap(doses.first { $0.type == .suspend })
+        XCTAssertEqual(suspend.startDate, now - .hours(3))
+        XCTAssertGreaterThan(suspend.endDate, now + .hours(6))
+        XCTAssertFalse(doses.contains { $0.type == .basal && $0.startDate >= now - .hours(3) && $0.endDate <= now })
+    }
+
+    func testResumeEndsTheSuspendBeforeLaterBasalDelivery() async throws {
+        let now = testingDate("2024-10-14 16:37:08 +0000")
+        let doseStore = await defaultStore(testingDate: now)
+        try await doseStore.addPumpEvents(podSuspendThenMedtronicEvents(now: now, resumeAt: now - .hours(2)), lastReconciliation: now)
+
+        let doses = try await doseStore.getNormalizedDoseEntries(start: now - .hours(6))
+
+        let suspend = try XCTUnwrap(doses.first { $0.type == .suspend })
+        XCTAssertEqual(suspend.endDate, now - .hours(2))
+    }
+
+    private func added(_ date: Date) -> NewPumpEvent {
+        NewPumpEvent(date: date, dose: nil, raw: Data("added \(date)".utf8), title: "Pump Added", type: .pumpAdded)
+    }
+
+    func testPumpAddedEndsAnOpenSuspend() async throws {
+        let now = testingDate("2024-10-14 16:37:08 +0000")
+        let doseStore = await defaultStore(testingDate: now)
+        try await doseStore.addPumpEvents(podSuspendThenMedtronicEvents(now: now, resumeAt: nil) + [added(now - .hours(2))], lastReconciliation: now)
+
+        let doses = try await doseStore.getNormalizedDoseEntries(start: now - .hours(6), end: now)
+        let suspend = try XCTUnwrap(doses.first { $0.type == .suspend })
+        XCTAssertEqual(suspend.endDate, now - .hours(2))
+        XCTAssertTrue(doses.contains { $0.type == .basal && $0.startDate == now - .hours(2) })
+    }
+
+    func testPumpAddedEndsTheRemovalSuspendEarly() async throws {
+        let now = testingDate("2024-10-14 16:37:08 +0000")
+        let doseStore = await defaultStore(testingDate: now)
+        try await doseStore.addPumpEvents([removal(now - .minutes(50)), added(now - .minutes(40))], lastReconciliation: now)
+
+        let doses = try await doseStore.getNormalizedDoseEntries(start: now - .hours(6), end: now)
+        let suspends = doses.filter { $0.type == .suspend }
+        XCTAssertEqual(suspends.count, 1)
+        XCTAssertEqual(suspends.first?.endDate, now - .minutes(40))
+    }
+
+    func testPumpAddedWhileSuspendedStaysSuspended() async throws {
+        let now = testingDate("2024-10-14 16:37:08 +0000")
+        let doseStore = await defaultStore(testingDate: now)
+        let start = now - .minutes(30)
+        let suspend = NewPumpEvent(date: start, dose: DoseEntry(suspendDate: start), raw: Data("new pump suspend".utf8), title: "Suspend")
+        try await doseStore.addPumpEvents([removal(now - .hours(3)), suspend, added(start)], lastReconciliation: now)
+
+        let doses = try await doseStore.getNormalizedDoseEntries(start: now - .hours(6))
+        let newPumpSuspend = try XCTUnwrap(doses.first { $0.type == .suspend && $0.startDate == start })
+        XCTAssertGreaterThan(newPumpSuspend.endDate, now)
+    }
+
+    func testPumpAddedWithNothingOpenAddsNoDoses() async throws {
+        let now = testingDate("2024-10-14 16:37:08 +0000")
+        let doseStore = await defaultStore(testingDate: now)
+        try await doseStore.addPumpEvents([added(now - .minutes(30))], lastReconciliation: now)
+
+        let doses = try await doseStore.getNormalizedDoseEntries(start: now - .hours(6), end: now)
+        XCTAssertFalse(doses.contains { $0.type == .suspend || $0.type == .resume })
+    }
+
+    func testPumpAddedDoesNotMoveTheHistoryQueryDate() async throws {
+        let now = testingDate("2024-10-14 16:37:08 +0000")
+        let doseStore = await defaultStore(testingDate: now)
+        try await doseStore.addPumpEvents(podSuspendThenMedtronicEvents(now: now, resumeAt: nil), lastReconciliation: now - .hours(1))
+        let queryDate = doseStore.pumpEventQueryAfterDate
+
+        try await doseStore.addPumpEvents([added(now - .minutes(10))], lastReconciliation: now - .hours(1), replacePendingEvents: false)
+        XCTAssertEqual(doseStore.pumpEventQueryAfterDate, queryDate)
+
+        let ready = expectation(description: "reloaded store ready")
+        let reloadedStore = await DoseStore(cacheStore: cacheStore, provenanceIdentifier: "test", onReady: { _ in ready.fulfill() }, test_currentDate: now)
+        await fulfillment(of: [ready], timeout: 2)
+        XCTAssertEqual(reloadedStore.pumpEventQueryAfterDate, queryDate)
+    }
+
+    private func removal(_ date: Date) -> NewPumpEvent {
+        NewPumpEvent(date: date, dose: nil, raw: Data("removed \(date)".utf8), title: "Pump Removed", type: .pumpRemoved)
+    }
+
+    func testPumpRemovalEndsTheSuspendAfterAnHour() async throws {
+        let now = testingDate("2024-10-14 16:37:08 +0000")
+        let doseStore = await defaultStore(testingDate: now)
+        let suspend = NewPumpEvent(date: now - .hours(3), dose: DoseEntry(suspendDate: now - .hours(3)), raw: Data("pod suspend".utf8), title: "Suspend")
+        try await doseStore.addPumpEvents([suspend, removal(now - .hours(3))], lastReconciliation: now)
+
+        let doses = try await doseStore.getNormalizedDoseEntries(start: now - .hours(6), end: now)
+        let suspends = doses.filter { $0.type == .suspend }
+        XCTAssertEqual(suspends.count, 1)
+        XCTAssertEqual(suspends.first?.startDate, now - .hours(3))
+        XCTAssertEqual(suspends.first?.endDate, now - .hours(2))
+    }
+
+    func testSecondRemovalWithNoPumpActivityAddsNothing() async throws {
+        let now = testingDate("2024-10-14 16:37:08 +0000")
+        let doseStore = await defaultStore(testingDate: now)
+        try await doseStore.addPumpEvents([removal(now - .hours(3)), removal(now - .hours(1))], lastReconciliation: now)
+
+        let doses = try await doseStore.getNormalizedDoseEntries(start: now - .hours(6), end: now)
+        let suspends = doses.filter { $0.type == .suspend }
+        XCTAssertEqual(suspends.count, 1)
+        XCTAssertEqual(suspends.first?.endDate, now - .hours(2))
+    }
+
+    func testPumpRemovalWithoutASuspendStopsDeliveryForAnHour() async throws {
+        let now = testingDate("2024-10-14 16:37:08 +0000")
+        let doseStore = await defaultStore(testingDate: now)
+        try await doseStore.addPumpEvents([removal(now - .minutes(20))], lastReconciliation: now)
+
+        let doses = try await doseStore.getNormalizedDoseEntries(start: now - .hours(6))
+        let suspend = try XCTUnwrap(doses.first { $0.type == .suspend })
+        XCTAssertEqual(suspend.startDate, now - .minutes(20))
+        XCTAssertEqual(suspend.endDate, now + .minutes(40))
+    }
+
+    func testNewPumpDeliveryEndsTheRemovalSuspendEarly() async throws {
+        let now = testingDate("2024-10-14 16:37:08 +0000")
+        let doseStore = await defaultStore(testingDate: now)
+        let temp = NewPumpEvent(date: now - .minutes(30), dose: DoseEntry(type: .tempBasal, startDate: now - .minutes(30), endDate: now, value: 1.0, unit: .unitsPerHour), raw: Data("temp".utf8), title: "TempBasal")
+        try await doseStore.addPumpEvents([removal(now - .minutes(50)), temp], lastReconciliation: now)
+
+        let doses = try await doseStore.getNormalizedDoseEntries(start: now - .hours(6), end: now)
+        let suspend = try XCTUnwrap(doses.first { $0.type == .suspend })
+        XCTAssertEqual(suspend.endDate, now - .minutes(30))
+    }
+
+    func testRemovalDoesNotEndTheNewPumpsOwnSuspend() async throws {
+        let now = testingDate("2024-10-14 16:37:08 +0000")
+        let doseStore = await defaultStore(testingDate: now)
+        let resume = NewPumpEvent(date: now - .minutes(80), dose: DoseEntry(resumeDate: now - .minutes(80)), raw: Data("new pod resume".utf8), title: "Resume")
+        let suspend = NewPumpEvent(date: now - .minutes(70), dose: DoseEntry(suspendDate: now - .minutes(70)), raw: Data("new pod suspend".utf8), title: "Suspend")
+        try await doseStore.addPumpEvents([removal(now - .minutes(90)), resume, suspend], lastReconciliation: now)
+
+        let doses = try await doseStore.getNormalizedDoseEntries(start: now - .hours(6))
+        let newPumpSuspend = try XCTUnwrap(doses.first { $0.type == .suspend && $0.startDate == now - .minutes(70) })
+        XCTAssertGreaterThan(newPumpSuspend.endDate, now)
+    }
+
+    func testPumpRemovalDoesNotMoveTheHistoryQueryDate() async throws {
+        let now = testingDate("2024-10-14 16:37:08 +0000")
+        let doseStore = await defaultStore(testingDate: now)
+        try await doseStore.addPumpEvents(podSuspendThenMedtronicEvents(now: now, resumeAt: nil), lastReconciliation: now - .hours(1))
+        let queryDate = doseStore.pumpEventQueryAfterDate
+
+        try await doseStore.addPumpEvents([removal(now - .minutes(10))], lastReconciliation: now - .hours(1), replacePendingEvents: false)
+        XCTAssertEqual(doseStore.pumpEventQueryAfterDate, queryDate)
+
+        let ready = expectation(description: "reloaded store ready")
+        let reloadedStore = await DoseStore(cacheStore: cacheStore, provenanceIdentifier: "test", onReady: { _ in ready.fulfill() }, test_currentDate: now)
+        await fulfillment(of: [ready], timeout: 2)
+        XCTAssertEqual(reloadedStore.pumpEventQueryAfterDate, queryDate)
+    }
+
+    private func suspendThenRemoval(now: Date, into doseStore: DoseStore) async throws {
+        let suspend = NewPumpEvent(date: now - .minutes(50), dose: DoseEntry(suspendDate: now - .minutes(50)), raw: Data("pod suspend".utf8), title: "Suspend")
+        try await doseStore.addPumpEvents([suspend], lastReconciliation: now)
+        try await doseStore.addPumpEvents([removal(now - .minutes(40))], lastReconciliation: now, replacePendingEvents: false)
+    }
+
+    func testRemovingASuspendedPumpKeepsTheSavedSuspend() async throws {
+        let now = testingDate("2024-10-14 16:37:08 +0000")
+        let doseStore = await defaultStore(testingDate: now)
+        try await suspendThenRemoval(now: now, into: doseStore)
+
+        let saved = try await doseStore.insulinDeliveryStore.getDoseEntries(includeMutable: true)
+        let suspend = try XCTUnwrap(saved.first { $0.type == .suspend })
+        XCTAssertEqual(suspend.startDate, now - .minutes(50))
+        XCTAssertFalse(saved.contains { $0.type != .suspend && $0.endDate > now - .minutes(50) })
+
+        let doses = try await doseStore.getNormalizedDoseEntries(start: now - .hours(6))
+        XCTAssertEqual(doses.filter { $0.type == .suspend }.map(\.endDate), [now + .minutes(20)])
+    }
+
+    func testRemovingASuspendedPumpEndsTheSavedSuspendAfterAnHourWithNoNewPump() async throws {
+        let now = testingDate("2024-10-14 16:37:08 +0000")
+        let doseStore = await defaultStore(testingDate: now)
+        try await suspendThenRemoval(now: now, into: doseStore)
+
+        let later = now + .hours(3)
+        let ready = expectation(description: "later store ready")
+        let laterStore = await DoseStore(cacheStore: cacheStore, provenanceIdentifier: "test", onReady: { _ in ready.fulfill() }, test_currentDate: later)
+        await fulfillment(of: [ready], timeout: 2)
+
+        let doses = try await laterStore.getNormalizedDoseEntries(start: now - .hours(6))
+        XCTAssertEqual(doses.filter { $0.type == .suspend }.map(\.endDate), [now + .minutes(20)])
+    }
+
+    func testRemovalSuspendIsNotSavedBeforeThePumpsOwnSuspendArrives() async throws {
+        let now = testingDate("2024-10-14 16:37:08 +0000")
+        let doseStore = await defaultStore(testingDate: now)
+        try await doseStore.addPumpEvents([removal(now - .minutes(40))], lastReconciliation: now - .minutes(45), replacePendingEvents: false)
+        var saved = try await doseStore.insulinDeliveryStore.getDoseEntries(includeMutable: true)
+        XCTAssertFalse(saved.contains { $0.type == .suspend })
+
+        let suspend = NewPumpEvent(date: now - .minutes(42), dose: DoseEntry(suspendDate: now - .minutes(42)), raw: Data("pod suspend".utf8), title: "Suspend")
+        try await doseStore.addPumpEvents([suspend], lastReconciliation: now - .minutes(45), replacePendingEvents: false)
+        saved = try await doseStore.insulinDeliveryStore.getDoseEntries(includeMutable: true)
+        XCTAssertEqual(saved.filter { $0.type == .suspend }.map(\.startDate), [now - .minutes(42)])
+    }
+
+    func testRemovalWithoutASuspendSavesItsSuspendWhenTheNewPumpDelivers() async throws {
+        let now = testingDate("2024-10-14 16:37:08 +0000")
+        let doseStore = await defaultStore(testingDate: now)
+        try await doseStore.addPumpEvents([removal(now - .minutes(40))], lastReconciliation: now - .minutes(45), replacePendingEvents: false)
+        let tempBasal = NewPumpEvent(date: now - .minutes(20), dose: DoseEntry(type: .tempBasal, startDate: now - .minutes(20), endDate: now - .minutes(10), value: 1, unit: .unitsPerHour), raw: Data("new pump temp".utf8), title: "Temp Basal")
+        try await doseStore.addPumpEvents([tempBasal], lastReconciliation: now, replacePendingEvents: false)
+
+        let saved = try await doseStore.insulinDeliveryStore.getDoseEntries(includeMutable: true)
+        let suspend = try XCTUnwrap(saved.first { $0.type == .suspend })
+        XCTAssertEqual(suspend.startDate, now - .minutes(40))
+        XCTAssertEqual(suspend.endDate, now - .minutes(20))
+        XCTAssertFalse(saved.contains { $0.type != .suspend && $0.endDate > now - .minutes(40) && $0.startDate < now - .minutes(20) })
+    }
+
+    func testRemovingASuspendedPumpSavesTheSuspendUntilTheNewPumpResumes() async throws {
+        let now = testingDate("2024-10-14 16:37:08 +0000")
+        let doseStore = await defaultStore(testingDate: now)
+        try await suspendThenRemoval(now: now, into: doseStore)
+        let resume = NewPumpEvent(date: now - .minutes(20), dose: DoseEntry(resumeDate: now - .minutes(20)), raw: Data("new pump resume".utf8), title: "Resume")
+        try await doseStore.addPumpEvents([resume], lastReconciliation: now, replacePendingEvents: false)
+
+        let saved = try await doseStore.insulinDeliveryStore.getDoseEntries(includeMutable: true)
+        let suspend = try XCTUnwrap(saved.first { $0.type == .suspend })
+        XCTAssertEqual(suspend.startDate, now - .minutes(50))
+        XCTAssertEqual(suspend.endDate, now - .minutes(20))
+        XCTAssertFalse(suspend.isMutable)
+        XCTAssertFalse(saved.contains { $0.type != .suspend && $0.endDate > now - .minutes(50) && $0.startDate < now - .minutes(20) })
     }
 
     func testPumpReplacementSeparatesReservoirValues() async throws {
@@ -1207,7 +1627,7 @@ class DoseStoreEffectTests: PersistenceControllerTestCase {
                 endDate: dateFormatter.date(from: $0["end_at"] as! String)!,
                 value: $0["amount"] as! Double,
                 unit: unit,
-                decisionId: nil,
+                doseId: nil,
                 description: $0["description"] as? String,
                 syncIdentifier: $0["raw"] as? String,
                 scheduledBasalRate: scheduledBasalRate

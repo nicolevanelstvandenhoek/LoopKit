@@ -11,6 +11,155 @@
         }
       }
     },
+    "%1$@ %2$@" : {
+      "comment" : "Weekday and time of a scheduled profile switch (1: weekday, 2: time)",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
     "%1$@ U bolus failed" : {
       "comment" : "Describes a certain bolus failure (1: size of the bolus in units)",
       "extractionState" : "manual",
@@ -151,6 +300,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@U 大剂量推注失败"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bolus %1$@ U se nepodařilo podat"
           }
         }
       }
@@ -296,6 +451,89 @@
             "state" : "translated",
             "value" : "%1$@ U 大剂量可能没有输注成功"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Není jisté, zda byl bolus %1$@ U podán"
+          }
+        }
+      }
+    },
+    "%1$@ already starts %2$@" : {
+      "comment" : "Scheduled switch error: another start has the same weekday and time (1: profile name, 2: weekday and time)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ begint al om %2$@"
+          }
+        }
+      }
+    },
+    "%1$@ does not start at midnight" : {
+      "comment" : "Therapy profile error: first entry not at 00:00 (1: setting name)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ begint niet om middernacht"
+          }
+        }
+      }
+    },
+    "%1$@ has a start time that is not on a half hour" : {
+      "comment" : "Therapy profile error: start time off grid (1: setting name)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ heeft een begintijd die niet op een half uur valt"
+          }
+        }
+      }
+    },
+    "%1$@ has more than %2$d entries" : {
+      "comment" : "Therapy profile error: too many entries (1: setting name, 2: maximum)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ heeft meer dan %2$d regels"
+          }
+        }
+      }
+    },
+    "%1$@ has no entries" : {
+      "comment" : "Therapy profile error: empty schedule (1: setting name)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ heeft geen regels"
+          }
+        }
+      }
+    },
+    "%1$@ start times are not in ascending order" : {
+      "comment" : "Therapy profile error: start times not ascending (1: setting name)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De begintijden van %1$@ staan niet op volgorde"
+          }
+        }
+      }
+    },
+    "%1$@ starts %2$@" : {
+      "comment" : "A scheduled profile switch (1: profile name, 2: weekday and time)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ begint om %2$@"
+          }
         }
       }
     },
@@ -439,6 +677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未来三小时的预测血糖均高于此下限时，%1$@ 才会开启基础率并推荐大剂量。"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ bude podávat bazální inzulín a doporučovat bolus pouze tehdy, pokud se předpokládá, že glykémie zůstane nad touto hranicí po následující tři hodiny."
           }
         }
       }
@@ -600,6 +844,12 @@
             "state" : "translated",
             "value" : "%1$@%2$@%3$@"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@%2$@%3$@"
+          }
         }
       }
     },
@@ -755,6 +1005,12 @@
             "state" : "translated",
             "value" : "%@ 目标范围"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ rozsah"
+          }
         }
       }
     },
@@ -803,6 +1059,28 @@
         }
       }
     },
+    "A correction range has its lower value above its upper value" : {
+      "comment" : "Therapy profile error: target low above high",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een correctiebereik heeft een ondergrens boven de bovengrens"
+          }
+        }
+      }
+    },
+    "A profile named %1$@ already exists" : {
+      "comment" : "Therapy profile error: duplicate name (1: name)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er bestaat al een profiel met de naam %1$@"
+          }
+        }
+      }
+    },
     "A rapid-acting insulin" : {
       "comment" : "Description for rapid acting insulin types",
       "localizations" : {
@@ -810,6 +1088,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een snelwerkende insuline"
+          }
+        }
+      }
+    },
+    "A scheduled switch has a time that is not on a whole minute of the day" : {
+      "comment" : "Scheduled switch error: time out of range or not on a minute",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een geplande wissel heeft een tijd die niet op een hele minuut valt"
+          }
+        }
+      }
+    },
+    "A scheduled switch has no valid weekday" : {
+      "comment" : "Scheduled switch error: weekday out of range",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een geplande wissel heeft geen geldige weekdag"
           }
         }
       }
@@ -954,6 +1254,12 @@
             "state" : "translated",
             "value" : "您输入的数值高于大多数人通常建议的范围。"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadaná hodnota je vyšší, než se obvykle doporučuje většině lidí."
+          }
         }
       }
     },
@@ -1096,6 +1402,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A value you have entered is lower than what is typically recommended for most people."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadaná hodnota je nižší, než se obvykle doporučuje většině lidí."
           }
         }
       }
@@ -1406,6 +1718,12 @@
             "state" : "translated",
             "value" : "Afrezza is an ultra rapid-acting mealtime insulin that is breathed in through your lungs using an oral inhaler and made by MannKind"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afrezza je ultrarychle působící inzulín podávaný při jídle inhalací do plic pomocí inhalátoru. Vyrábí jej společnost MannKind."
+          }
         }
       }
     },
@@ -1427,6 +1745,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een ultrasnelwerkende maaltijdinsuline die wordt geïnhaleerd"
+          }
+        }
+      }
+    },
+    "Another profile change is in progress" : {
+      "comment" : "Therapy profile error: concurrent change",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er wordt al een andere profielwijziging uitgevoerd"
           }
         }
       }
@@ -1714,6 +2043,12 @@
             "state" : "translated",
             "value" : "爱倍达（谷赖胰岛素）（Apidra）"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apidra (inzulín glulisin)"
+          }
         }
       }
     },
@@ -1857,6 +2192,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "爱倍达（谷赖胰岛素）是一种由赛诺菲公司生产的速效胰岛素"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apidra (inzulín glulisin) je rychle působící inzulín vyráběný společností Sanofi-Aventis."
           }
         }
       }
@@ -2013,6 +2354,12 @@
             "state" : "translated",
             "value" : "Authorization Denied"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přístup nebyl povolen"
+          }
         }
       }
     },
@@ -2155,6 +2502,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "基础"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bazál"
           }
         }
       }
@@ -2468,6 +2821,17 @@
         }
       }
     },
+    "Carb Ratio values are out of bounds" : {
+      "comment" : "Therapy profile error: carb ratio out of bounds",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waarden van de koolhydraatratio vallen buiten de grenzen"
+          }
+        }
+      }
+    },
     "Carb Ratios" : {
       "comment" : "Title text for carb ratios",
       "localizations" : {
@@ -2614,6 +2978,12 @@
             "state" : "translated",
             "value" : "碳水化合物系数"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sacharidové poměry"
+          }
         }
       }
     },
@@ -2757,6 +3127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check your pump before retrying"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Před opakováním pokusu zkontrolujte pumpu."
           }
         }
       }
@@ -2917,6 +3293,12 @@
             "state" : "translated",
             "value" : "通信失败"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chyba komunikace"
+          }
         }
       }
     },
@@ -3060,6 +3442,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Communications interrupted during insulin delivery command."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Během příkazu k podání inzulínu došlo k přerušení komunikace."
           }
         }
       }
@@ -3210,6 +3598,12 @@
             "state" : "translated",
             "value" : "连接失败"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chyba připojení"
+          }
         }
       }
     },
@@ -3358,6 +3752,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "校正范围"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cílové rozmezí glykémie"
           }
         }
       }
@@ -3514,6 +3914,23 @@
             "state" : "translated",
             "value" : "校正范围是您希望 %1$@ 在调整基础率胰岛素及计算大剂量时所瞄准的血糖值（或血糖值范围）。"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cílové rozmezí glykémie je hodnota nebo rozsah hodnot glykémie, kterých má aplikace %1$@ dosahovat při úpravě bazálního inzulínu a které pomáhají při výpočtu bolusů."
+          }
+        }
+      }
+    },
+    "Correction Range values are out of bounds" : {
+      "comment" : "Therapy profile error: correction range out of bounds",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waarden van het correctiebereik vallen buiten de grenzen"
+          }
         }
       }
     },
@@ -3656,6 +4073,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Critical Update"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kritická aktualizace"
           }
         }
       }
@@ -3971,6 +4394,12 @@
             "state" : "translated",
             "value" : "设备拒绝连接"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zařízení odmítlo požadavek"
+          }
         }
       }
     },
@@ -4113,6 +4542,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Device Status Critical"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kritický stav zařízení"
           }
         }
       }
@@ -4257,6 +4692,12 @@
             "state" : "translated",
             "value" : "Device Status Normal"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normální stav zařízení"
+          }
         }
       }
     },
@@ -4399,6 +4840,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Device Status Warning"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varování zařízení"
           }
         }
       }
@@ -4559,6 +5006,12 @@
             "state" : "translated",
             "value" : "确认当天存在碳水化合物记录"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkontrolujte, zda jsou pro zadané datum k dispozici údaje o sacharidech."
+          }
         }
       }
     },
@@ -4718,6 +5171,12 @@
             "state" : "translated",
             "value" : "下降"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glykémie klesá"
+          }
         }
       }
     },
@@ -4867,6 +5326,12 @@
             "state" : "translated",
             "value" : "快速下降"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glykémie rychle klesá"
+          }
         }
       }
     },
@@ -5015,6 +5480,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "非常快速下降"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glykémie velmi rychle klesá"
           }
         }
       }
@@ -5309,6 +5780,12 @@
             "state" : "translated",
             "value" : "费雅普（Fiasp）是一种由诺和诺德公司生产的餐时用门冬胰岛素制剂，添加了烟酰胺（维生素B3）。"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiasp je rychle působící inzulín aspart určený k podávání v souvislosti s jídlem. Obsahuje přidaný nikotinamid (vitamín B3) a vyrábí jej společnost Novo Nordisk."
+          }
         }
       }
     },
@@ -5458,6 +5935,12 @@
             "state" : "translated",
             "value" : "平稳"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glykémie je stabilní"
+          }
         }
       }
     },
@@ -5602,6 +6085,12 @@
             "state" : "translated",
             "value" : "For fast acting insulin, %1$@ assumes it is actively working for 6 hours. You can choose from different models for the peak activity."
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U rychle působícího inzulínu aplikace %1$@ předpokládá, že inzulín aktivně působí po dobu 6 hodin. Můžete si vybrat z různých modelů průběhu maximálního účinku."
+          }
         }
       }
     },
@@ -5744,6 +6233,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "血糖安全下限"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezpečnostní limit glykémie"
           }
         }
       }
@@ -5898,6 +6393,12 @@
             "state" : "translated",
             "value" : "Hour"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hodina"
+          }
         }
       }
     },
@@ -6040,6 +6541,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hours"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hodiny"
           }
         }
       }
@@ -6327,6 +6834,12 @@
             "state" : "translated",
             "value" : "优泌乐（赖脯胰岛素）Humalog"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Humalog (inzulín lispro)"
+          }
         }
       }
     },
@@ -6470,6 +6983,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "优泌乐（赖脯胰岛素注射液）是一种由礼来公司生产的速效胰岛素。"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Humalog (inzulín lispro) je rychle působící inzulín vyráběný společností Eli Lilly."
           }
         }
       }
@@ -6631,6 +7150,12 @@
             "state" : "translated",
             "value" : "胰岛素模型"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model účinku inzulínu"
+          }
         }
       }
     },
@@ -6779,6 +7304,154 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "胰岛素敏感系数"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Citlivost na inzulín"
+          }
+        }
+      }
+    },
+    "Insulin Sensitivity values are out of bounds" : {
+      "comment" : "Therapy profile error: ISF out of bounds",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waarden van de insulinegevoeligheid vallen buiten de grenzen"
+          }
+        }
+      }
+    },
+    "Insulin delivery is suspended. Resume delivery before changing the basal rates." : {
+      "comment" : "Therapy profile error: the pump is suspended",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Insulin delivery is suspended. Resume delivery before changing the basal rates."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Insulin delivery is suspended. Resume delivery before changing the basal rates."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Insulin delivery is suspended. Resume delivery before changing the basal rates."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Insulin delivery is suspended. Resume delivery before changing the basal rates."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Insulin delivery is suspended. Resume delivery before changing the basal rates."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Insulin delivery is suspended. Resume delivery before changing the basal rates."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De insulinetoediening is onderbroken. Hervat de toediening voordat je de basaalstanden wijzigt."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Insulin delivery is suspended. Resume delivery before changing the basal rates."
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insulintilførselen er stanset. Gjenoppta tilførselen før du endrer basalratene."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’administration d’insuline est suspendue. Reprenez l’administration avant de modifier les débits basaux."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Insulin delivery is suspended. Resume delivery before changing the basal rates."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Insulin delivery is suspended. Resume delivery before changing the basal rates."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Insulin delivery is suspended. Resume delivery before changing the basal rates."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Insulin delivery is suspended. Resume delivery before changing the basal rates."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Insulinlieferung ist ausgesetzt. Setze die Insulinabgabe fort, bevor du die Basalraten änderst."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Insulin delivery is suspended. Resume delivery before changing the basal rates."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Insulin delivery is suspended. Resume delivery before changing the basal rates."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Insulin delivery is suspended. Resume delivery before changing the basal rates."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podávání inzulínu je pozastaveno. Před změnou bazálních dávek obnovte podávání."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podawanie insuliny jest wstrzymane. Przed zmianą dawek podstawowych należy wznowić podawanie insuliny."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "胰島素輸注已暫停。請先恢復輸注，再變更基礎率。"
           }
         }
       }
@@ -6929,6 +7602,12 @@
             "state" : "translated",
             "value" : "无效配置"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neplatné nastavení"
+          }
         }
       }
     },
@@ -7072,6 +7751,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It is safe to retry"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokus lze bezpečně opakovat"
           }
         }
       }
@@ -7381,6 +8066,12 @@
             "state" : "translated",
             "value" : "Lyumjev 是一种由礼来公司生产的餐时用赖普胰岛素制剂，添加了柠檬酸钠和曲前列环素。"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyumjev je rychle působící inzulín lispro určený k podávání v souvislosti s jídlem. Obsahuje přidaný citrát a treprostinil a vyrábí jej společnost Eli Lilly."
+          }
         }
       }
     },
@@ -7523,6 +8214,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Make sure your pump is within communication range of your phone."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ujistěte se, že je pumpa v dosahu komunikace s telefonem."
           }
         }
       }
@@ -7672,6 +8369,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最大基础速率"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximální bazální dávka"
           }
         }
       }
@@ -7828,6 +8531,12 @@
             "state" : "translated",
             "value" : "最大基础速率是 %1$@ 允许设置的最高临时基础速率。"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximální bazální dávka je nejvyšší dočasná bazální dávka, kterou smí aplikace %1$@ nastavit."
+          }
         }
       }
     },
@@ -7976,6 +8685,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最大剂量"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximální bolus"
           }
         }
       }
@@ -8131,6 +8846,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最大剂量是你每次可用于覆盖碳水或降低高血糖的最大胰岛素注射量。"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximální bolus je nejvyšší množství inzulínu, které lze podat najednou k pokrytí přijatých sacharidů nebo ke snížení vysoké glykémie."
+          }
+        }
+      }
+    },
+    "Maximum basal rate is not set, so the basal rates cannot be checked" : {
+      "comment" : "Therapy profile error: no max basal",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De maximale basaalsnelheid is niet ingesteld, dus de basaalsnelheden kunnen niet worden gecontroleerd"
           }
         }
       }
@@ -8302,6 +9034,12 @@
             "state" : "translated",
             "value" : "请注意"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyžaduje pozornost"
+          }
         }
       }
     },
@@ -8444,6 +9182,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No Update"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualizace není potřeba"
+          }
+        }
+      }
+    },
+    "No profile named %1$@" : {
+      "comment" : "Therapy profile error: not found (1: name)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen profiel met de naam %1$@"
+          }
+        }
+      }
+    },
+    "No pump is configured, so the basal rates cannot be checked" : {
+      "comment" : "Therapy profile error: no pump",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is geen pomp ingesteld, dus de basaalsnelheden kunnen niet worden gecontroleerd"
           }
         }
       }
@@ -8594,6 +9360,12 @@
             "state" : "translated",
             "value" : "未发现数据"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nebyly nalezeny žádné hodnoty"
+          }
         }
       }
     },
@@ -8737,6 +9509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "诺和锐（门冬胰岛素）是一种由诺和诺德公司生产的速效胰岛素。"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NovoLog (inzulín aspart) je rychle působící inzulín vyráběný společností Novo Nordisk."
           }
         }
       }
@@ -9024,6 +9802,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "诺和锐（门冬胰岛素）"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novolog (inzulín aspart)"
           }
         }
       }
@@ -9323,6 +10107,12 @@
             "state" : "translated",
             "value" : "One or more of the values you have entered is outside of what is typically recommended for most people."
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedna nebo více zadaných hodnot je mimo rozsah běžně doporučovaný pro většinu lidí."
+          }
         }
       }
     },
@@ -9487,6 +10277,12 @@
             "state" : "translated",
             "value" : "Please re-enable sharing in Health"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znovu povolte sdílení dat v aplikaci Zdraví."
+          }
         }
       }
     },
@@ -9635,6 +10431,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "餐前"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Před jídlem"
           }
         }
       }
@@ -9829,6 +10631,12 @@
             "state" : "translated",
             "value" : "Recommended Update"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doporučená aktualizace"
+          }
         }
       }
     },
@@ -9989,6 +10797,12 @@
             "state" : "translated",
             "value" : "Resumed"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obnoveno"
+          }
         }
       }
     },
@@ -10137,6 +10951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上升"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoupá"
           }
         }
       }
@@ -10287,6 +11107,12 @@
             "state" : "translated",
             "value" : "快速上升"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rychle stoupá"
+          }
         }
       }
     },
@@ -10435,6 +11261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "非常快速上升"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velmi rychle stoupá"
           }
         }
       }
@@ -10599,6 +11431,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Some of the values you have entered are outside of what is typically recommended for most people."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Některé zadané hodnoty jsou mimo rozsah běžně doporučovaný pro většinu lidí."
           }
         }
       }
@@ -10909,6 +11747,12 @@
             "state" : "translated",
             "value" : "临时基础率"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dočasný bazál"
+          }
         }
       }
     },
@@ -11051,6 +11895,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "餐前临时降低目标血糖，有助于控制餐后血糖波动。"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Před jídlem dočasně snižte cílovou glykémii, abyste omezili její prudký vzestup po jídle."
           }
         }
       }
@@ -11196,6 +12046,199 @@
             "state" : "translated",
             "value" : "在运动前、运动中或运动后，临时提高你的血糖目标值，以降低发生低血糖的风险。"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Před fyzickou aktivitou, během ní nebo po ní dočasně zvyšte cílovou glykémii, abyste snížili riziko hypoglykémie."
+          }
+        }
+      }
+    },
+    "The %1$@ profile cannot be deleted" : {
+      "comment" : "Therapy profile error: delete Default (1: Default)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het profiel %1$@ kan niet worden verwijderd"
+          }
+        }
+      }
+    },
+    "The %1$@ profile cannot be renamed" : {
+      "comment" : "Therapy profile error: rename Default (1: Default)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het profiel %1$@ kan niet worden hernoemd"
+          }
+        }
+      }
+    },
+    "The active profile cannot be deleted" : {
+      "comment" : "Therapy profile error: delete active",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het actieve profiel kan niet worden verwijderd"
+          }
+        }
+      }
+    },
+    "The active profile changed to %1$@ while these settings were open, so the change was not saved. Open the settings again to edit %1$@." : {
+      "comment" : "Therapy profile error: active profile changed during an edit (1: active profile name)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het actieve profiel is gewijzigd naar %1$@ terwijl deze instellingen open waren, dus de wijziging is niet bewaard. Open de instellingen opnieuw om %1$@ te bewerken."
+          }
+        }
+      }
+    },
+    "The basal rate %1$@ U/hr is above the maximum basal rate" : {
+      "comment" : "Therapy profile error: basal above max (1: rate)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De basaalsnelheid van %1$@ E/u ligt boven de maximale basaalsnelheid"
+          }
+        }
+      }
+    },
+    "The correction range is below the glucose safety limit" : {
+      "comment" : "Therapy profile error: correction range below suspend threshold",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het correctiebereik ligt onder de veiligheidsgrens voor glucose"
+          }
+        }
+      }
+    },
+    "The name %1$@ is reserved" : {
+      "comment" : "Therapy profile error: reserved name (1: Default)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De naam %1$@ is gereserveerd"
+          }
+        }
+      }
+    },
+    "The profile changed on the phone after it was uploaded. Review it again and resend." : {
+      "comment" : "Therapy profile error: fingerprint mismatch",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het profiel is op de telefoon gewijzigd nadat het was geüpload. Bekijk het opnieuw en verstuur het nogmaals."
+          }
+        }
+      }
+    },
+    "The profile has an unsupported glucose unit" : {
+      "comment" : "Therapy profile error: unit",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het profiel heeft een niet-ondersteunde glucose-eenheid"
+          }
+        }
+      }
+    },
+    "The profile name cannot contain or start with '%1$@'" : {
+      "comment" : "Therapy profile error: invalid character (1: character)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De profielnaam mag '%1$@' niet bevatten of ermee beginnen"
+          }
+        }
+      }
+    },
+    "The profile name is empty" : {
+      "comment" : "Therapy profile error: empty name",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De profielnaam is leeg"
+          }
+        }
+      }
+    },
+    "The profile name is longer than %1$d characters" : {
+      "comment" : "Therapy profile error: name too long (1: maximum length)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De profielnaam is langer dan %1$d tekens"
+          }
+        }
+      }
+    },
+    "The profile name starts or ends with a space" : {
+      "comment" : "Therapy profile error: untrimmed name",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De profielnaam begint of eindigt met een spatie"
+          }
+        }
+      }
+    },
+    "The pump did not accept the basal rates: %1$@" : {
+      "comment" : "Therapy profile error: the pump refused the basal schedule (1: pump error)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De pomp heeft de basaalsnelheden niet geaccepteerd: %1$@"
+          }
+        }
+      }
+    },
+    "The pump does not support a basal rate of %1$@ U/hr" : {
+      "comment" : "Therapy profile error: unsupported basal rate (1: rate)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De pomp ondersteunt geen basaalsnelheid van %1$@ E/u"
+          }
+        }
+      }
+    },
+    "The pump supports at most %1$d basal rate entries" : {
+      "comment" : "Therapy profile error: pump basal entry limit (1: maximum)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De pomp ondersteunt maximaal %1$d basaalregels"
+          }
+        }
+      }
+    },
+    "The scheduled switches changed on the phone after they were uploaded. Review them again and resend." : {
+      "comment" : "Scheduled switch error: fingerprint mismatch",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De geplande wissels zijn op de telefoon gewijzigd nadat ze waren geüpload. Bekijk ze opnieuw en verstuur ze nogmaals."
+          }
         }
       }
     },
@@ -11339,6 +12382,12 @@
             "state" : "translated",
             "value" : "您输入的数值高于大多数人通常建议的范围。"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadaná hodnota je vyšší, než se běžně doporučuje většině lidí."
+          }
         }
       }
     },
@@ -11481,6 +12530,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你输入的数值低于大多数人通常建议的范围。"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadaná hodnota je nižší, než se běžně doporučuje většině lidí."
           }
         }
       }
@@ -11626,6 +12681,56 @@
             "state" : "translated",
             "value" : "The values you have entered are outside of what is typically recommended for most people."
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadané hodnoty jsou mimo rozsah běžně doporučovaný pro většinu lidí."
+          }
+        }
+      }
+    },
+    "There can be at most %1$d profiles. Delete a profile before creating another." : {
+      "comment" : "Therapy profile error: profile limit reached (1: maximum number of profiles)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er kunnen maximaal %1$d profielen zijn. Verwijder een profiel voordat je een nieuw profiel maakt."
+          }
+        }
+      }
+    },
+    "There can be at most %1$d scheduled switches" : {
+      "comment" : "Scheduled switch error: too many (1: maximum number)",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er kunnen maximaal %1$d geplande wissels zijn"
+          }
+        }
+      }
+    },
+    "These settings changed on the phone while they were open, for example by a remote command, so the change was not saved. Open the settings again to see the current values." : {
+      "comment" : "Therapy profile error: settings changed during an edit",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze instellingen zijn op de telefoon gewijzigd terwijl ze open waren, bijvoorbeeld door een opdracht op afstand, dus de wijziging is niet bewaard. Open de instellingen opnieuw om de huidige waarden te zien."
+          }
+        }
+      }
+    },
+    "This remote command is not supported by this app" : {
+      "comment" : "Error when a remote command has no implementation in the host app",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze opdracht op afstand wordt door deze app niet ondersteund"
+          }
         }
       }
     },
@@ -11635,6 +12740,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Training voltooid"
+          }
+        }
+      }
+    },
+    "Two scheduled switches have the same identifier" : {
+      "comment" : "Scheduled switch error: duplicate identifier",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twee geplande wissels hebben dezelfde ID"
           }
         }
       }
@@ -11922,6 +13038,12 @@
             "state" : "translated",
             "value" : "U/小时"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U/hod"
+          }
         }
       }
     },
@@ -12065,6 +13187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uncertain Delivery"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nejisté podání inzulínu"
           }
         }
       }
@@ -12215,6 +13343,12 @@
             "state" : "translated",
             "value" : "单位"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jednotka"
+          }
         }
       }
     },
@@ -12363,6 +13497,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "单位/小时"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jednotka za hodinu"
           }
         }
       }
@@ -12513,6 +13653,12 @@
             "state" : "translated",
             "value" : "单位"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jednotky"
+          }
         }
       }
     },
@@ -12661,6 +13807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "单位/小时"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jednotky za hodinu"
           }
         }
       }
@@ -12814,6 +13966,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Update Available"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je dostupná aktualizace"
           }
         }
       }
@@ -12976,6 +14134,12 @@
             "state" : "translated",
             "value" : "运动"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fyzická aktivita"
+          }
         }
       }
     },
@@ -13118,6 +14282,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的基础胰岛素速率（Basal Rate）是指每小时使用的胰岛素单位数，用于满足身体的基础胰岛素需求。"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bazální dávka inzulínu představuje množství jednotek inzulínu podávaných za hodinu k pokrytí základní potřeby inzulínu."
           }
         }
       }
@@ -13262,6 +14432,12 @@
             "state" : "translated",
             "value" : "碳水化合物系数表示每单位胰岛素可以覆盖多少克碳水化合物。"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sacharidový poměr udává, kolik gramů sacharidů pokryje jedna jednotka inzulínu."
+          }
         }
       }
     },
@@ -13405,6 +14581,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的胰岛素敏感系数是指每单位胰岛素预计可使血糖降低的数值。"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Citlivost na inzulín udává očekávaný pokles glykémie po podání jedné jednotky inzulínu."
           }
         }
       }
@@ -13573,6 +14755,12 @@
             "state" : "translated",
             "value" : "授权被拒绝"
           }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přístup nebyl povolen"
+          }
         }
       }
     },
@@ -13728,6 +14916,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "该样本可以从HealthKit中删除"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento záznam lze odstranit v aplikaci Zdraví."
           }
         }
       }

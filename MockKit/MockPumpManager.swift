@@ -47,6 +47,8 @@ public final class MockPumpManager: TestingPumpManager {
     
     public static let localizedTitle = "Pump Simulator"
 
+    public static let reservoirMeasurementLimit: Double = 50
+
     public var localizedTitle: String {
         return MockPumpManager.localizedTitle
     }
@@ -248,7 +250,10 @@ public final class MockPumpManager: TestingPumpManager {
             basalDeliveryState: basalDeliveryState(for: state),
             bolusState: bolusState(for: state),
             insulinType: state.insulinType,
-            deliveryIsUncertain: state.deliveryIsUncertain
+            deliveryIsUncertain: state.deliveryIsUncertain,
+            reservoirLevel: state.reservoirUnitsRemaining >= Self.reservoirMeasurementLimit
+                ? .aboveThreshold(units: Self.reservoirMeasurementLimit)
+                : .measured(units: state.reservoirUnitsRemaining)
         )
     }
 
@@ -317,14 +322,13 @@ public final class MockPumpManager: TestingPumpManager {
                 }
             }
 
+            let readDate = Date()
             delegate.notify { (delegate) in
                 if newValue.reservoirUnitsRemaining != oldValue.reservoirUnitsRemaining {
-                    delegate?.pumpManager(self, didReadReservoirValue: self.state.reservoirUnitsRemaining, at: Date()) { result in
-                        // nothing to do here
-                    }
+                    _ = try? await delegate?.pumpManager(self, didReadReservoirValue: newValue.reservoirUnitsRemaining, at: readDate)
                 }
-                delegate?.pumpManagerDidUpdateState(self)
-                
+                await delegate?.pumpManagerDidUpdateState(self)
+
                 delegate?.pumpManager(self, didUpdate: newStatus, oldStatus: oldStatus)
             }
         }
@@ -339,15 +343,6 @@ public final class MockPumpManager: TestingPumpManager {
         }
     }
 
-    public var delegateQueue: DispatchQueue! {
-        get {
-            return delegate.queue
-        }
-        set {
-            delegate.queue = newValue
-        }
-    }
-
     private let delegate = WeakSynchronizedDelegate<PumpManagerDelegate>()
 
     private var statusObservers = WeakSynchronizedSet<PumpManagerStatusObserver>()
@@ -356,7 +351,11 @@ public final class MockPumpManager: TestingPumpManager {
     private var deliveryTimer: Timer?
     
     public init() {
-        state = MockPumpManagerState(reservoirUnitsRemaining: MockPumpManager.pumpReservoirCapacity)
+        let now = Date()
+        state = MockPumpManagerState(
+            reservoirUnitsRemaining: MockPumpManager.pumpReservoirCapacity,
+            additionalPumpEvents: [NewPumpEvent(date: now, dose: nil, raw: Data("Pump Added \(now.timeIntervalSince1970)".utf8), title: "Pump Added", type: .pumpAdded)]
+        )
         deliveryTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true, block: { [weak self] _ in
             self?.state.finalizeFinishedDoses()
         })
@@ -444,20 +443,21 @@ public final class MockPumpManager: TestingPumpManager {
         state.finalizeFinishedDoses()
         let pendingPumpEvents = state.pumpEventsToStore
         delegate.notify { (delegate) in
-            delegate?.pumpManager(self, hasNewPumpEvents: pendingPumpEvents, lastReconciliation: self.lastSync, replacePendingEvents: true) { error in
-                if error == nil {
-                    self.state.additionalPumpEvents = []
-                }
+            do {
+                try await delegate?.pumpManager(self, hasNewPumpEvents: pendingPumpEvents, lastReconciliation: self.lastSync, replacePendingEvents: true)
+                self.state.additionalPumpEvents = []
+                completion(nil)
+            } catch {
                 completion(error)
             }
         }
     }
 
-    public func enactTempBasal(decisionId: UUID?, unitsPerHour: Double, for duration: TimeInterval, completion: @escaping (PumpManagerError?) -> Void) {
-        runTemporaryBasalProgram(decisionId: decisionId, unitsPerHour: unitsPerHour, for: duration, automatic: true, completion: completion)
+    public func enactTempBasal(doseId: UUID, unitsPerHour: Double, for duration: TimeInterval, completion: @escaping (PumpManagerError?) -> Void) {
+        runTemporaryBasalProgram(doseId: doseId, unitsPerHour: unitsPerHour, for: duration, automatic: true, completion: completion)
     }
 
-    public func runTemporaryBasalProgram(decisionId: UUID?, unitsPerHour: Double, for duration: TimeInterval, automatic: Bool, completion: @escaping (PumpManagerError?) -> Void) {
+    public func runTemporaryBasalProgram(doseId: UUID?, unitsPerHour: Double, for duration: TimeInterval, automatic: Bool, completion: @escaping (PumpManagerError?) -> Void) {
         logDeviceComms(.send, message: "Temp Basal \(unitsPerHour) U/hr Duration:\(duration.hours) automatic:\(automatic)")
 
         if state.tempBasalShouldCrash {
@@ -503,7 +503,7 @@ public final class MockPumpManager: TestingPumpManager {
                     completion(nil)
                 }
             } else {
-                let temp = UnfinalizedDose(tempBasalRate: unitsPerHour, startTime: now, duration: duration, insulinType: state.insulinType, automatic: automatic, decisionId: decisionId)
+                let temp = UnfinalizedDose(tempBasalRate: unitsPerHour, startTime: now, duration: duration, insulinType: state.insulinType, automatic: automatic, doseId: doseId)
                 state.unfinalizedTempBasal = temp
                 storePumpEvents { (error) in
                     completion(nil)
@@ -517,7 +517,7 @@ public final class MockPumpManager: TestingPumpManager {
         self.delegate.delegate?.deviceManager(self, logEventForDeviceIdentifier: "mockpump", type: type, message: message, completion: nil)
     }
 
-    public func enactBolus(decisionId: UUID?, units: Double, activationType: BolusActivationType, completion: @escaping (PumpManagerError?) -> Void) {
+    public func enactBolus(doseId: UUID, units: Double, activationType: BolusActivationType, completion: @escaping (PumpManagerError?) -> Void) {
 
         logDeviceCommunication("enactBolus(\(units), \(activationType))")
 
@@ -561,7 +561,7 @@ public final class MockPumpManager: TestingPumpManager {
             }
             
             
-            let bolus = UnfinalizedDose(bolusAmount: units, startTime: Date(), duration: .minutes(units / type(of: self).deliveryUnitsPerMinute), insulinType: state.insulinType, automatic: activationType.isAutomatic, decisionId: decisionId)
+            let bolus = UnfinalizedDose(bolusAmount: units, startTime: Date(), duration: .minutes(units / type(of: self).deliveryUnitsPerMinute), insulinType: state.insulinType, automatic: activationType.isAutomatic, doseId: doseId)
             state.unfinalizedBolus = bolus
             
             logDeviceComms(.receive, message: "Bolus accepted")
@@ -729,13 +729,19 @@ public final class MockPumpManager: TestingPumpManager {
     public func injectPumpEvents(_ pumpEvents: [NewPumpEvent]) {
         // directly report these pump events
         delegate.notify { delegate in
-            delegate?.pumpManager(self, hasNewPumpEvents: pumpEvents, lastReconciliation: Date(), replacePendingEvents: true) { _ in }
+            try? await delegate?.pumpManager(self, hasNewPumpEvents: pumpEvents, lastReconciliation: Date(), replacePendingEvents: true)
         }
     }
     
     public func setMaximumTempBasalRate(_ rate: Double) { }
 
     public func syncBasalRateSchedule(items scheduleItems: [RepeatingScheduleValue<Double>], completion: @escaping (Result<BasalRateSchedule, Error>) -> Void) {
+        if state.basalScheduleSyncShouldError {
+            DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(500)) {
+                completion(.failure(PumpManagerError.communication(MockPumpManagerError.communicationFailure)))
+            }
+            return
+        }
         state.basalRateSchedule = BasalRateSchedule(dailyItems: scheduleItems, timeZone: self.status.timeZone)
 
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(500)) {
@@ -762,20 +768,14 @@ extension MockPumpManager: AlertIssuer {
     public func issueAlert(_ alert: Alert) {
         logDeviceComms(.delegate, message: "issuing \(alert.identifier) \(alert.backgroundContent.title) with trigger \(alert.trigger)")
         delegate.notify { delegate in
-            guard let delegate else { return }
-            Task {
-                await delegate.issueAlert(alert)
-            }
+            await delegate?.issueAlert(alert)
         }
     }
-    
+
     public func retractAlert(identifier: Alert.Identifier) {
         logDeviceComms(.delegate, message: "retracting \(identifier)")
         delegate.notify { delegate in
-            guard let delegate else { return }
-            Task {
-                await delegate.retractAlert(identifier: identifier)
-            }
+            await delegate?.retractAlert(identifier: identifier)
         }
     }
     

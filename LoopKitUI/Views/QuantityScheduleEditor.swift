@@ -66,9 +66,7 @@ struct QuantityScheduleEditor<ActionAreaContent: View>: View {
                         selectableValues: selectableValues,
                         guidanceColors: guidanceColors
                     )
-                    .frame(width: availableWidth / 2)
-                    // Ensure overlaid unit label is not clipped
-                    .padding(.trailing, unitLabelWidth + unitLabelSpacing)
+                    .frame(width: availableWidth)
                     .clipped()
                     .compositingGroup()
                 } else {
@@ -106,16 +104,6 @@ struct QuantityScheduleEditor<ActionAreaContent: View>: View {
         crossedThresholds.isEmpty ? .notRequired : .required(confirmationAlertContent)
     }
 
-    private var unitLabelWidth: CGFloat {
-        let attributedUnitString = NSAttributedString(
-            string: unit.shortLocalizedUnitString(),
-            attributes: [.font: UIFont.preferredFont(forTextStyle: .body)]
-        )
-        return attributedUnitString.size().width
-    }
-
-    private var unitLabelSpacing: CGFloat { 8 }
-    
     private var instructionalContentIfNecessary: some View {
         return Group {
             if mode == .acceptanceFlow && !userDidTap {
@@ -181,7 +169,7 @@ extension QuantityScheduleEditor {
         guardrail: Guardrail<LoopQuantity>,
         quantitySelectionMode: QuantitySelectionMode = .whole,
         defaultFirstScheduleItemValue: LoopQuantity,
-        scheduleItemLimit: Int = 48,
+        scheduleItemLimit: Int = ScheduleEditorLimit.maximumEntryCount,
         confirmationAlertContent: AlertContent,
         @ViewBuilder guardrailWarning: @escaping (_ thresholds: [SafetyClassification.Threshold]) -> ActionAreaContent,
         onSave savingMechanism: SavingMechanism<DailyQuantitySchedule<Double>>,
@@ -215,7 +203,7 @@ extension QuantityScheduleEditor {
         guardrail: Guardrail<LoopQuantity>,
         quantitySelectionMode: QuantitySelectionMode = .whole,
         defaultFirstScheduleItemValue: LoopQuantity,
-        scheduleItemLimit: Int = 48,
+        scheduleItemLimit: Int = ScheduleEditorLimit.maximumEntryCount,
         confirmationAlertContent: AlertContent,
         @ViewBuilder guardrailWarning: @escaping (_ thresholds: [SafetyClassification.Threshold]) -> ActionAreaContent,
         onSave save: @escaping (DailyQuantitySchedule<Double>) -> Void,

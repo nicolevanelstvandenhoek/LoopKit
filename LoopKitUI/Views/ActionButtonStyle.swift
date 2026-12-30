@@ -8,7 +8,6 @@
 
 import SwiftUI
 
-
 public struct ActionButtonStyle: ButtonStyle {
     public enum ButtonType {
         case primary
@@ -20,10 +19,11 @@ public struct ActionButtonStyle: ButtonStyle {
     private let fontColor: Color
     private let backgroundColor: Color
     private let edgeColor: Color
-    private var cornerRadius: CGFloat { ElaraStyle.isActive ? 16 : 10 }
     private let squidge: CGFloat = 1
 
     @Environment(\.isEnabled) private var isEnabled: Bool
+    // Elara: at least 16 pt rounding
+    private var cornerRadius: CGFloat { ElaraStyle.isActive ? max(16, cardCornerRadius) : cardCornerRadius }
 
     public init(_ style: ButtonType = .primary) {
         switch style {
